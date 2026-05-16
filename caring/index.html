@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caring for Life — Staff Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ─── */
+:root {
+  --primary-50:  #EDF2E4;
+  --primary-100: #DAEACA;
+  --primary-500: #697F3E;
+  --primary-700: #4E6029;
+  --primary-900: #2E3A17;
+
+  --n900: #1A1A17; --n800: #2E2E2B; --n700: #44443F;
+  --n600: #5C5C56; --n500: #75756F; --n400: #909089;
+  --n300: #ABABAA; --n200: #C6C6C4; --n100: #E0E0DE;
+  --n50:  #F5F5F4; --white: #FFFFFF; --bg: #ECEDE8;
+
+  --ok-fg: #3D7A34;   --ok-bg: #EBF5EA;
+  --warn-fg: #92400E; --warn-bg: #FEF3C7;
+  --err-fg: #BE3830;  --err-bg: #FDECEA;
+  --info-fg: #1E40AF; --info-bg: #DBEAFE;
+
+  --shadow-sm: 0 1px 2px rgba(26,26,23,.05);
+  --shadow-md: 0 1px 4px rgba(26,26,23,.06), 0 4px 12px rgba(26,26,23,.04);
+
+  --serif: 'EB Garamond', Georgia, serif;
+  --sans:  'DM Sans', 'Helvetica Neue', sans-serif;
+
+  --sidebar-w: 236px;
+  --topbar-h: 56px;
+  --r-sm: 4px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--sans); color: var(--n900); background: var(--bg); line-height: 1.5; }
+button { font-family: var(--sans); cursor: pointer; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--n200); border-radius: 3px; }
+
+/* ══════════════════════════════════════
+   AUTH LAYER
+══════════════════════════════════════ */
+/* ── LANDING PAGE ── */
+#landing-layer { display: block; }
+#landing-layer.hidden { display: none; }
+
+/* Shared back button component */
+.auth-back {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--n500);
+  font-family: var(--sans);
+  padding: 0;
+  margin-bottom: 4px;
+  transition: color 0.15s;
+}
+.auth-back:hover { color: var(--primary-500); }
+
+.l-nav {
+  position: sticky; top: 0; z-index: 200;
+  height: 66px;
+  background: rgba(255,255,255,0.90);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--n100);
+  display: flex; align-items: center;
+  padding: 0 48px; justify-content: space-between;
+}
+.l-nav-logo { height: 44px; }
+.l-nav-actions { display: flex; align-items: center; gap: 10px; }
+.l-btn {
+  padding: 9px 22px; border-radius: var(--r-md);
+  font-family: var(--sans); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; border: 1.5px solid transparent;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.l-btn-outline { background: transparent; color: var(--primary-700); border-color: var(--primary-500); }
+.l-btn-outline:hover { background: var(--primary-50); }
+.l-btn-solid  { background: var(--primary-500); color: var(--white); border-color: var(--primary-500); }
+.l-btn-solid:hover  { background: var(--primary-700); border-color: var(--primary-700); }
+.l-btn-white  { background: var(--white); color: var(--primary-700); border-color: var(--white); }
+.l-btn-white:hover  { background: var(--primary-50); }
+.l-btn-white-outline { background: transparent; color: var(--white); border-color: rgba(255,255,255,0.5); }
+.l-btn-white-outline:hover { background: rgba(255,255,255,0.1); border-color: var(--white); }
+
+.l-hero {
+  min-height: calc(100vh - 66px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 72px 24px 80px;
+  background: linear-gradient(168deg, #FFFFFF 0%, #F4F5F0 55%, #ECEDE8 100%);
+  position: relative; overflow: hidden;
+}
+.l-hero::before {
+  content: ''; position: absolute; top: -140px; right: -120px;
+  width: 560px; height: 560px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(105,127,62,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+.l-hero::after {
+  content: ''; position: absolute; bottom: -100px; left: -100px;
+  width: 480px; height: 480px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(105,127,62,0.09) 0%, transparent 65%);
+  pointer-events: none;
+}
+.l-hero-logo { height: 120px; margin-bottom: 30px; position: relative; z-index: 1; }
+.l-hero h1 {
+  font-family: var(--serif); font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400; color: var(--n900); line-height: 1.2;
+  max-width: 600px; margin-bottom: 16px; position: relative; z-index: 1;
+}
+.l-hero h1 em { color: var(--primary-500); font-style: italic; }
+.l-hero p {
+  font-size: 17px; color: var(--n600); line-height: 1.75;
+  max-width: 440px; margin-bottom: 40px; position: relative; z-index: 1;
+}
+.l-hero-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+.l-scroll-hint {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  font-size: 11.5px; color: var(--n300); display: flex;
+  flex-direction: column; align-items: center; gap: 5px; z-index: 1; letter-spacing: 0.04em;
+}
+.l-bounce { display: block; animation: l-bounce 2s infinite; }
+@keyframes l-bounce { 0%,100%{transform:translateY(0)} 55%{transform:translateY(6px)} }
+
+.l-features { background: var(--white); padding: 88px 48px; }
+.l-features-inner { max-width: 1060px; margin: 0 auto; }
+.l-eyebrow {
+  text-align: center; font-size: 11.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary-500); margin-bottom: 10px;
+}
+.l-heading {
+  text-align: center; font-family: var(--serif);
+  font-size: clamp(28px, 3.5vw, 38px); font-weight: 400;
+  color: var(--n900); margin-bottom: 10px;
+}
+.l-subtext {
+  text-align: center; font-size: 15px; color: var(--n500); line-height: 1.7;
+  max-width: 460px; margin: 0 auto 52px;
+}
+.l-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.l-card {
+  border: 1px solid var(--n100); border-radius: var(--r-xl);
+  padding: 26px 22px; background: var(--n50);
+  display: flex; flex-direction: column; gap: 10px;
+  transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
+}
+.l-card:hover { box-shadow: var(--shadow-md); border-color: #C9D8A6; background: var(--white); }
+.l-card-icon {
+  width: 46px; height: 46px; border-radius: var(--r-lg);
+  background: var(--primary-50); display: flex; align-items: center;
+  justify-content: center; color: var(--primary-500);
+}
+.l-card-title { font-size: 15px; font-weight: 600; color: var(--n900); }
+.l-card-desc { font-size: 13.5px; color: var(--n600); line-height: 1.65; }
+
+.l-cta {
+  background: linear-gradient(130deg, var(--primary-900) 0%, var(--primary-700) 100%);
+  padding: 76px 48px; text-align: center; color: var(--white);
+}
+.l-cta h2 {
+  font-family: var(--serif); font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 400; margin-bottom: 12px; letter-spacing: -0.01em;
+}
+.l-cta p { font-size: 16px; opacity: 0.7; margin-bottom: 34px; line-height: 1.6; }
+.l-cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+.l-footer {
+  background: var(--n900); padding: 22px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--n500); gap: 16px; flex-wrap: wrap;
+}
+.l-footer-logo { height: 26px; opacity: 0.35; filter: brightness(0) invert(1); }
+
+/* ── AUTH LAYER (shown on demand) ── */
+#auth-layer {
+  min-height: 100vh; background: var(--bg);
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px; gap: 20px; display: none;
+}
+#auth-layer.visible { display: flex; }
+
+.auth-logo { text-align: center; }
+.auth-logo h1 {
+  font-family: var(--serif); font-size: 27px; font-weight: 400;
+  color: var(--n900); letter-spacing: -0.01em;
+}
+.auth-logo h1 em { color: var(--primary-500); font-style: normal; }
+.auth-logo p {
+  font-size: 11px; color: var(--n400); margin-top: 4px;
+  letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500;
+}
+
+.auth-card {
+  width: 100%; max-width: 360px;
+  background: var(--white); border: 1px solid var(--n100);
+  border-radius: var(--r-xl); padding: 28px 24px;
+  box-shadow: var(--shadow-md);
+}
+.auth-screen { display: none; }
+.auth-screen.active { display: block; }
+
+.auth-heading {
+  font-family: var(--serif); font-size: 26px; font-weight: 400;
+  color: var(--n900); line-height: 1.3; margin-bottom: 5px;
+}
+.auth-sub { font-size: 14px; color: var(--n600); line-height: 1.6; margin-bottom: 22px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.lbl { font-size: 12px; font-weight: 500; color: var(--n700); letter-spacing: 0.01em; }
+.inp {
+  width: 100%; background: var(--white); border: 1px solid var(--n200);
+  border-radius: var(--r-md); padding: 10px 14px;
+  font-family: var(--sans); font-size: 15px; color: var(--n900);
+  outline: none; transition: border 0.12s; appearance: none;
+}
+.inp::placeholder { color: var(--n400); }
+.inp:focus { border: 1.5px solid var(--primary-500); }
+.fg { display: flex; flex-direction: column; gap: 14px; }
+.link-row { display: flex; justify-content: flex-end; }
+.link-row a, .inline-link {
+  font-size: 13px; font-weight: 500; color: var(--primary-500); text-decoration: none;
+}
+.link-row a:hover, .inline-link:hover { text-decoration: underline; }
+
+.btn-primary {
+  display: block; width: 100%; min-height: 44px;
+  background: var(--primary-500); color: var(--white);
+  border: none; border-radius: var(--r-md);
+  padding: 11px 20px; font-size: 15px; font-weight: 500;
+  letter-spacing: 0.01em; transition: background 0.12s; text-align: center;
+}
+.btn-primary:hover { background: var(--primary-700); }
+.btn-ghost {
+  display: block; width: 100%; min-height: 44px;
+  background: transparent; color: var(--primary-500);
+  border: 1.5px solid var(--n200); border-radius: var(--r-md);
+  padding: 11px 20px; font-size: 15px; font-weight: 500;
+  transition: border-color 0.12s, background 0.12s; text-align: center;
+}
+.btn-ghost:hover { border-color: var(--primary-500); background: var(--primary-50); }
+.action-stack { display: flex; flex-direction: column; gap: 10px; }
+.divider-line { height: 1px; background: var(--n100); margin: 18px 0; }
+
+.success-icon-wrap {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--ok-bg); display: flex; align-items: center;
+  justify-content: center; margin-bottom: 14px;
+}
+.success-banner {
+  background: var(--ok-bg); border-radius: var(--r-md);
+  padding: 10px 14px; margin-bottom: 20px;
+}
+.success-banner p:first-child { font-size: 13px; font-weight: 500; color: var(--ok-fg); }
+.success-banner p:last-child { font-size: 12px; color: var(--ok-fg); margin-top: 3px; opacity: 0.8; }
+
+/* ══════════════════════════════════════
+   PORTAL SHELL
+══════════════════════════════════════ */
+#portal-layer { display: none; min-height: 100vh; }
+#portal-layer.visible { display: flex; }
+
+/* ─── Sidebar ─── */
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--white); border-right: 1px solid var(--n100);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 100; overflow-y: auto;
+}
+.sidebar-logo { padding: 18px 16px 14px; border-bottom: 1px solid var(--n50); }
+.brand-name {
+  font-family: var(--serif); font-size: 17px; font-weight: 400;
+  color: var(--n900); display: flex; align-items: center; gap: 9px;
+}
+.brand-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--primary-500); flex-shrink: 0;
+}
+.brand-sub {
+  font-size: 10px; color: var(--n400); letter-spacing: 0.08em;
+  text-transform: uppercase; font-weight: 500; margin-top: 3px; padding-left: 18px;
+}
+
+.nav-section { padding: 10px 8px 2px; }
+.nav-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--n300); padding: 0 8px; margin-bottom: 3px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 10px; border-radius: var(--r-md);
+  font-size: 13.5px; font-weight: 500; color: var(--n600);
+  cursor: pointer; border: none; background: transparent;
+  width: 100%; text-align: left;
+  transition: background 0.1s, color 0.1s; margin-bottom: 1px;
+}
+.nav-item svg { flex-shrink: 0; opacity: 0.65; }
+.nav-item:hover { background: var(--n50); color: var(--n900); }
+.nav-item:hover svg { opacity: 1; }
+.nav-item.active { background: var(--primary-50); color: var(--primary-700); }
+.nav-item.active svg { opacity: 1; }
+.nav-badge {
+  margin-left: auto; background: var(--err-bg); color: var(--err-fg);
+  font-size: 10px; font-weight: 600; padding: 1px 6px;
+  border-radius: 99px; min-width: 18px; text-align: center;
+}
+.nav-badge.warn { background: var(--warn-bg); color: var(--warn-fg); }
+
+.sidebar-bottom { margin-top: auto; padding: 10px 8px; border-top: 1px solid var(--n50); }
+.user-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--r-md);
+  cursor: pointer; transition: background 0.1s;
+}
+.user-chip:hover { background: var(--n50); }
+.user-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary-500); color: var(--white);
+  font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; letter-spacing: 0.04em;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; color: var(--n900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role-label { font-size: 11px; color: var(--n400); }
+
+/* ─── Main wrap ─── */
+.main-wrap {
+  margin-left: var(--sidebar-w);
+  flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+}
+
+/* ─── Topbar ─── */
+.topbar {
+  height: var(--topbar-h); background: var(--white);
+  border-bottom: 1px solid var(--n100);
+  display: flex; align-items: center; padding: 0 24px; gap: 12px;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-size: 15px; font-weight: 600; color: var(--n900); white-space: nowrap; }
+.topbar-search { flex: 1; max-width: 340px; margin: 0 auto; position: relative; }
+.topbar-search input {
+  width: 100%; background: var(--n50); border: 1px solid transparent;
+  border-radius: var(--r-md); padding: 7px 14px 7px 34px;
+  font-family: var(--sans); font-size: 13.5px; color: var(--n900); outline: none;
+  transition: border 0.12s, background 0.12s;
+}
+.topbar-search input:focus { background: var(--white); border-color: var(--n200); }
+.topbar-search input::placeholder { color: var(--n400); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--n400); pointer-events: none; }
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: var(--r-md); border: none;
+  background: transparent; color: var(--n500);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.1s, color 0.1s; position: relative;
+}
+.icon-btn:hover { background: var(--n50); color: var(--n900); }
+.notif-dot {
+  position: absolute; top: 7px; right: 7px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--err-fg); border: 1.5px solid var(--white);
+}
+.btn-sm {
+  padding: 7px 14px; border-radius: var(--r-md); font-size: 13px; font-weight: 500;
+  border: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition: background 0.1s, border-color 0.1s;
+}
+.btn-sm-primary { background: var(--primary-500); color: var(--white); }
+.btn-sm-primary:hover { background: var(--primary-700); }
+.btn-sm-ghost { background: transparent; color: var(--n600); border: 1px solid var(--n200); }
+.btn-sm-ghost:hover { background: var(--n50); color: var(--n900); }
+
+/* ─── Content ─── */
+.content { flex: 1; padding: 26px 28px; overflow: auto; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* ══════════════════════════════════════
+   SHARED COMPONENTS
+══════════════════════════════════════ */
+
+/* Page header */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+.page-header h2 { font-family: var(--serif); font-size: 28px; font-weight: 400; color: var(--n900); }
+.page-sub { font-size: 13px; color: var(--n500); margin-top: 3px; }
+
+/* Stats grid */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.stat-card {
+  background: var(--white); border: 1px solid var(--n100);
+  border-radius: var(--r-lg); padding: 18px 20px; box-shadow: var(--shadow-sm);
+}
+.stat-label { font-size: 11px; font-weight: 600; color: var(--n400); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+.stat-value { font-family: var(--serif); font-size: 38px; font-weight: 400; color: var(--n900); line-height: 1; margin-bottom: 6px; }
+.stat-delta { font-size: 12px; color: var(--n400); }
+.delta-up { color: var(--ok-fg); font-weight: 500; }
+.delta-down { color: var(--err-fg); font-weight: 500; }
+
+/* Layouts */
+.two-col { display: grid; grid-template-columns: 1fr 352px; gap: 18px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+/* Panel */
+.panel { background: var(--white); border: 1px solid var(--n100); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.panel-head { padding: 14px 20px; border-bottom: 1px solid var(--n100); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-head h3 { font-size: 14px; font-weight: 600; color: var(--n900); }
+.panel-link { font-size: 12px; font-weight: 500; color: var(--primary-500); cursor: pointer; }
+.panel-link:hover { text-decoration: underline; }
+
+/* Table */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  padding: 10px 20px; text-align: left;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--n400); border-bottom: 1px solid var(--n100); white-space: nowrap;
+}
+.data-table td { padding: 12px 20px; font-size: 13.5px; color: var(--n700); border-bottom: 1px solid var(--n50); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover td { background: var(--n50); cursor: default; }
+.cell-name { font-weight: 500; color: var(--n900); }
+.cell-sub { font-size: 12px; color: var(--n400); margin-top: 1px; }
+
+/* Badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 500; white-space: nowrap;
+}
+.badge-ok      { background: var(--ok-bg);   color: var(--ok-fg); }
+.badge-warn    { background: var(--warn-bg);  color: var(--warn-fg); }
+.badge-err     { background: var(--err-bg);   color: var(--err-fg); }
+.badge-neutral { background: var(--n50);      color: var(--n600); }
+.badge-info    { background: var(--info-bg);  color: var(--info-fg); }
+.badge-primary { background: var(--primary-50); color: var(--primary-700); }
+
+/* Alert items */
+.alert-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--n50); }
+.alert-item:last-child { border-bottom: none; }
+.alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.dot-err { background: var(--err-fg); }
+.dot-warn { background: var(--warn-fg); }
+.dot-ok { background: var(--ok-fg); }
+.dot-info { background: var(--info-fg); }
+.alert-text { flex: 1; }
+.alert-title { font-size: 13px; font-weight: 500; color: var(--n900); }
+.alert-desc { font-size: 12px; color: var(--n400); margin-top: 1px; }
+.alert-time { font-size: 11px; color: var(--n300); white-space: nowrap; }
+
+/* Welcome banner */
+.welcome-banner {
+  background: linear-gradient(130deg, var(--primary-900) 0%, var(--primary-700) 100%);
+  border-radius: var(--r-xl); padding: 22px 26px; color: var(--white);
+  margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;
+}
+.welcome-banner h2 { font-family: var(--serif); font-size: 24px; font-weight: 400; margin-bottom: 4px; }
+.welcome-banner p { font-size: 13px; opacity: 0.72; }
+.wb-right { text-align: right; }
+.wb-temp { font-family: var(--serif); font-size: 30px; font-weight: 400; }
+.wb-weather { font-size: 12px; margin-top: 2px; opacity: 0.75; }
+
+/* Filter bar */
+.filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-search { flex: 1; min-width: 180px; max-width: 300px; position: relative; }
+.filter-search input {
+  width: 100%; background: var(--white); border: 1px solid var(--n200);
+  border-radius: var(--r-md); padding: 8px 12px 8px 32px;
+  font-family: var(--sans); font-size: 13.5px; color: var(--n900); outline: none;
+  transition: border 0.12s;
+}
+.filter-search input:focus { border-color: var(--primary-500); }
+.filter-search input::placeholder { color: var(--n400); }
+.filter-search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--n400); pointer-events: none; }
+.filter-select {
+  padding: 8px 28px 8px 12px; border: 1px solid var(--n200);
+  border-radius: var(--r-md); font-family: var(--sans); font-size: 13px;
+  color: var(--n700); background: var(--white); cursor: pointer; outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23909089' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center;
+  transition: border-color 0.12s;
+}
+.filter-select:focus { border-color: var(--primary-500); }
+
+/* Staff cards */
+.staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.staff-card {
+  background: var(--white); border: 1px solid var(--n100); border-radius: var(--r-lg);
+  padding: 20px 16px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+  transition: box-shadow 0.15s;
+}
+.staff-card:hover { box-shadow: var(--shadow-md); }
+.staff-av {
+  width: 52px; height: 52px; border-radius: 50%; color: var(--white);
+  font-size: 15px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.staff-name { font-size: 14px; font-weight: 600; color: var(--n900); }
+.staff-role-text { font-size: 12px; color: var(--n500); }
+.staff-meta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+.staff-meta-item { font-size: 12px; color: var(--n600); display: flex; align-items: center; gap: 3px; }
+
+/* Care plan cards */
+.cp-card {
+  background: var(--white); border: 1px solid var(--n100);
+  border-radius: var(--r-lg); padding: 18px 18px 14px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.cp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cp-client { font-size: 14px; font-weight: 600; color: var(--n900); }
+.cp-type { font-size: 12px; color: var(--n500); margin-top: 2px; }
+.cp-dates { display: flex; gap: 14px; }
+.cp-date-item span { font-size: 10px; color: var(--n400); display: block; margin-bottom: 1px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.cp-date-item { font-size: 13px; color: var(--n700); font-weight: 500; }
+.cp-footer { display: flex; align-items: center; justify-content: space-between; }
+.cp-staff { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--n600); }
+.cp-av { width: 22px; height: 22px; border-radius: 50%; color: var(--white); font-size: 8px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+
+/* Metric cards */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.metric-card { background: var(--white); border: 1px solid var(--n100); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow-sm); }
+.metric-label { font-size: 11px; font-weight: 600; color: var(--n400); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+.metric-value { font-family: var(--serif); font-size: 34px; font-weight: 400; color: var(--n900); line-height: 1; margin-bottom: 10px; }
+.metric-bar { height: 4px; background: var(--n100); border-radius: 2px; overflow: hidden; }
+.metric-bar-fill { height: 100%; border-radius: 2px; background: var(--primary-500); }
+.metric-note { font-size: 11px; color: var(--n400); margin-top: 6px; }
+
+/* Schedule */
+.schedule-grid {
+  display: grid; grid-template-columns: 56px repeat(7, 1fr);
+  border: 1px solid var(--n100); border-radius: var(--r-lg);
+  overflow: hidden; background: var(--white);
+}
+.sch-day-head { padding: 12px 6px; text-align: center; border-bottom: 1px solid var(--n100); border-right: 1px solid var(--n100); }
+.sch-day-head:last-child { border-right: none; }
+.sch-day-name { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--n400); }
+.sch-day-num { font-size: 20px; font-family: var(--serif); color: var(--n900); margin-top: 2px; }
+.sch-day-num.today { color: var(--primary-500); }
+.sch-time { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--n50); border-right: 1px solid var(--n100); font-size: 11px; color: var(--n300); vertical-align: top; }
+.sch-cell { border-bottom: 1px solid var(--n50); border-right: 1px solid var(--n100); padding: 3px 4px; min-height: 54px; vertical-align: top; }
+.sch-cell:last-child { border-right: none; }
+.sch-cell.today-col { background: rgba(105,127,62,0.04); }
+.visit-chip { border-radius: 5px; padding: 4px 7px; font-size: 11px; font-weight: 500; margin-bottom: 2px; cursor: pointer; transition: opacity 0.1s; display: block; }
+.visit-chip:hover { opacity: 0.8; }
+.vc-care    { background: var(--primary-50); color: var(--primary-700); }
+.vc-medical { background: var(--info-bg); color: var(--info-fg); }
+.vc-social  { background: var(--warn-bg); color: var(--warn-fg); }
+.vc-err     { background: var(--err-bg); color: var(--err-fg); }
+
+/* Inline action row */
+.table-action { color: var(--primary-500); font-size: 12px; font-weight: 500; cursor: pointer; }
+.table-action:hover { text-decoration: underline; }
+
+/* Load more */
+.load-more { text-align: center; padding: 14px; font-size: 13px; font-weight: 500; color: var(--primary-500); cursor: pointer; border-top: 1px solid var(--n50); }
+.load-more:hover { text-decoration: underline; }
+
+/* Avatar color helpers */
+.av-green  { background: var(--primary-500); }
+.av-blue   { background: #2563EB; }
+.av-amber  { background: #D97706; }
+.av-rose   { background: #DB2777; }
+.av-violet { background: #7C3AED; }
+.av-teal   { background: #0891B2; }
+.av-red    { background: #DC2626; }
+.av-emerald{ background: #059669; }
+.av-orange { background: #EA580C; }
+
+/* Info banner */
+.info-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: var(--r-lg);
+  font-size: 13px; margin-bottom: 16px; border: 1px solid;
+}
+.info-banner.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: #FDE68A; }
+.info-banner.err  { background: var(--err-bg);  color: var(--err-fg);  border-color: #FCA5A5; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LANDING PAGE
+══════════════════════════════════════════ -->
+<div id="landing-layer">
+
+  <!-- NAV -->
+  <nav class="l-nav">
+    <img src="Logo-transparent-background-e1596370646433%201.png" alt="Caring for Life" class="l-nav-logo">
+    <div class="l-nav-actions">
+      <button class="l-btn l-btn-outline" id="nav-login">Log In</button>
+      <button class="l-btn l-btn-solid" id="nav-signup">Sign Up</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="l-hero">
+    <img src="Logo-transparent-background-e1596370646433%201.png" alt="Caring for Life" class="l-hero-logo">
+    <h1>Care coordination,<br><em>simplified.</em></h1>
+    <p>The all-in-one staff portal for Caring for Life teams. Manage visits, track care plans, and keep your team aligned.</p>
+    <div class="l-hero-btns">
+      <button class="l-btn l-btn-solid" id="hero-login">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Log In
+      </button>
+      <button class="l-btn l-btn-outline" id="hero-signup">Request Access</button>
+    </div>
+    <div class="l-scroll-hint">
+      <span>Scroll to learn more</span>
+      <svg class="l-bounce" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="l-features">
+    <div class="l-features-inner">
+      <div class="l-eyebrow">Built for care teams</div>
+      <h2 class="l-heading">Everything your team needs, in one place</h2>
+      <p class="l-subtext">Designed for care coordinators, field workers, and administrators managing day-to-day home care operations.</p>
+      <div class="l-grid">
+
+        <div class="l-card">
+          <div class="l-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="l-card-title">Visit Scheduling</div>
+          <div class="l-card-desc">Plan and track home visits with a clear weekly calendar. Spot gaps, resolve conflicts, and assign staff in seconds.</div>
+        </div>
+
+        <div class="l-card">
+          <div class="l-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="l-card-title">Client Management</div>
+          <div class="l-card-desc">Maintain detailed client profiles — care histories, contact information, assigned staff, and visit records — all in one view.</div>
+        </div>
+
+        <div class="l-card">
+          <div class="l-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="l-card-title">Care Plans</div>
+          <div class="l-card-desc">Create, assign, and review care plans with built-in deadline tracking. Never miss a review date again.</div>
+        </div>
+
+        <div class="l-card">
+          <div class="l-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="l-card-title">Team Coordination</div>
+          <div class="l-card-desc">See who's on duty, manage shift absences, and reassign visits instantly when disruptions occur.</div>
+        </div>
+
+        <div class="l-card">
+          <div class="l-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div class="l-card-title">Reports & Analytics</div>
+          <div class="l-card-desc">Monthly reports on visits completed, care hours, on-time rates, and client satisfaction — export-ready.</div>
+        </div>
+
+        <div class="l-card">
+          <div class="l-card-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div class="l-card-title">Secure Access</div>
+          <div class="l-card-desc">Role-based permissions ensure every staff member sees exactly what they need — nothing more, nothing less.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section class="l-cta">
+    <h2>Ready to get started?</h2>
+    <p>Sign in to your existing account or request access<br>from your care coordinator or administrator.</p>
+    <div class="l-cta-btns">
+      <button class="l-btn l-btn-white" id="cta-login">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Log In
+      </button>
+      <button class="l-btn l-btn-white-outline" id="cta-signup">Request Access</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="l-footer">
+    <img src="Logo-transparent-background-e1596370646433%201.png" alt="Caring for Life" class="l-footer-logo">
+    <span>© 2026 Caring for Life Pte Ltd &nbsp;·&nbsp; Staff Portal v2.4</span>
+    <span>For authorised personnel only</span>
+  </footer>
+
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     AUTH LAYER
+══════════════════════════════════════════ -->
+<div id="auth-layer">
+  <button class="auth-back" onclick="showLanding()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to home
+  </button>
+  <div class="auth-logo">
+    <img src="Logo-transparent-background-e1596370646433%201.png" alt="Caring for Life" style="height:90px;width:auto;display:block;margin:0 auto 6px">
+    <p>Staff Portal</p>
+  </div>
+
+  <div class="auth-card">
+    <!-- LOGIN -->
+    <div class="auth-screen active" id="auth-login">
+      <h2 class="auth-heading">Welcome back</h2>
+      <p class="auth-sub">Sign in to your staff account.</p>
+      <div class="fg">
+        <div class="field">
+          <label class="lbl">Email address</label>
+          <input class="inp" type="email" placeholder="you@caringforlife.sg" id="login-email">
+        </div>
+        <div class="field">
+          <label class="lbl">Password</label>
+          <input class="inp" type="password" placeholder="Enter your password">
+        </div>
+        <div class="link-row"><a href="#" id="goto-reset">Forgot password?</a></div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" id="btn-login">Sign in</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--n400)">
+        New staff? <a href="#" id="goto-signup" style="color:var(--primary-500);font-weight:500">Request access</a>
+      </div>
+    </div>
+
+    <!-- RESET PASSWORD -->
+    <div class="auth-screen" id="auth-reset">
+      <h2 class="auth-heading">Reset password</h2>
+      <p class="auth-sub">Enter your email and we'll send you a reset link.</p>
+      <div class="field">
+        <label class="lbl">Email address</label>
+        <input class="inp" type="email" placeholder="you@caringforlife.sg" id="reset-email">
+        <span style="font-size:12px;color:var(--n400);margin-top:4px">We'll send a one-time link to this address.</span>
+      </div>
+      <div style="height:18px"></div>
+      <div class="action-stack">
+        <button class="btn-primary" id="btn-send-reset">Send reset link</button>
+        <button class="btn-ghost" id="btn-back-login">Back to sign in</button>
+      </div>
+    </div>
+
+    <!-- EMAIL SENT -->
+    <div class="auth-screen" id="auth-email-sent">
+      <div class="success-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D7A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </div>
+      <h2 class="auth-heading">Check your email</h2>
+      <p class="auth-sub">A reset link was sent to <strong id="sent-email-display" style="color:var(--n900)">you@caringforlife.sg</strong>. It expires in 15 minutes.</p>
+      <div class="success-banner">
+        <p>✓ Reset link sent successfully</p>
+        <p>Check your spam folder if you don't see it.</p>
+      </div>
+      <button class="btn-ghost" id="btn-back-login-2">Back to sign in</button>
+    </div>
+
+    <!-- SIGN UP / REQUEST ACCESS -->
+    <div class="auth-screen" id="auth-signup">
+      <h2 class="auth-heading">Request access</h2>
+      <p class="auth-sub">Fill in your details and your administrator will activate your account.</p>
+      <div class="fg">
+        <div class="field">
+          <label class="lbl">Full name</label>
+          <input class="inp" type="text" placeholder="Jane Tan" id="signup-name">
+        </div>
+        <div class="field">
+          <label class="lbl">Work email</label>
+          <input class="inp" type="email" placeholder="you@caringforlife.sg" id="signup-email">
+        </div>
+        <div class="field">
+          <label class="lbl">Password</label>
+          <input class="inp" type="password" placeholder="At least 8 characters" id="signup-password">
+        </div>
+        <div class="field">
+          <label class="lbl">Job role</label>
+          <select class="inp" id="signup-role" style="appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer">
+            <option value="" disabled selected>Select your role</option>
+            <option>Care Worker</option>
+            <option>Senior Care Worker</option>
+            <option>Care Coordinator</option>
+            <option>Nurse</option>
+            <option>Team Supervisor</option>
+            <option>Administrator</option>
+          </select>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" id="btn-signup-submit">Submit request</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--n400)">
+        Already have an account? <a href="#" id="signup-to-login" style="color:var(--primary-500);font-weight:500">Sign in</a>
+      </div>
+    </div>
+
+    <!-- SIGNUP SUCCESS -->
+    <div class="auth-screen" id="auth-signup-sent">
+      <div class="success-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D7A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2 class="auth-heading">Request submitted</h2>
+      <p class="auth-sub">Your access request has been sent to your administrator. You'll receive an email at <strong id="signup-email-display" style="color:var(--n900)">your email</strong> once approved.</p>
+      <div class="success-banner">
+        <p>✓ Request received</p>
+        <p>Approval typically takes 1–2 business days.</p>
+      </div>
+      <button class="btn-ghost" id="btn-signup-back-login">Back to sign in</button>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--n300);text-align:center">© Caring for Life Pte Ltd &nbsp;·&nbsp; Staff Portal v2.4 &nbsp;·&nbsp; Authorised personnel only</p>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PORTAL LAYER
+══════════════════════════════════════════ -->
+<div id="portal-layer">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="Logo-transparent-background-e1596370646433%201.png" alt="Caring for Life" style="height:52px;width:auto;display:block;margin-bottom:4px">
+      <div class="brand-sub" style="padding-left:0">Staff Portal</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" data-view="dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Care Management</div>
+      <button class="nav-item" data-view="clients">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Clients
+        <span class="nav-badge">124</span>
+      </button>
+      <button class="nav-item" data-view="schedule">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Schedule
+      </button>
+      <button class="nav-item" data-view="care-plans">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Care Plans
+        <span class="nav-badge warn">3</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Administration</div>
+      <button class="nav-item" data-view="staff">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Staff
+      </button>
+      <button class="nav-item" data-view="reports">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" style="margin-bottom:6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Settings
+      </button>
+      <div class="user-chip" id="btn-logout" title="Sign out">
+        <div class="user-avatar av-green" id="sidebar-avatar">SL</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Sarah Lim</div>
+          <div class="user-role-label">Care Coordinator</div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--n400)" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─── -->
+  <div class="main-wrap">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+      <div class="topbar-search">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search clients, staff, visits…">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="btn-sm btn-sm-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Visit
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="content">
+
+      <!-- ════ DASHBOARD ════ -->
+      <div class="view active" id="view-dashboard">
+        <div class="welcome-banner">
+          <div>
+            <h2 id="welcome-msg">Good morning, Sarah</h2>
+            <p id="welcome-date">Thursday, 30 April 2026 · 18 visits scheduled today</p>
+          </div>
+          <div class="wb-right">
+            <div class="wb-temp">30°C</div>
+            <div class="wb-weather">☀ Sunny · Singapore</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Active Clients</div>
+            <div class="stat-value">124</div>
+            <div class="stat-delta"><span class="delta-up">↑ 3</span> from last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Visits Today</div>
+            <div class="stat-value">18</div>
+            <div class="stat-delta">7 completed · 11 pending</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Staff On Duty</div>
+            <div class="stat-value">12</div>
+            <div class="stat-delta"><span class="delta-down">1 absence</span> today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending Reviews</div>
+            <div class="stat-value">7</div>
+            <div class="stat-delta"><span class="delta-down">3 overdue</span></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Today's visits -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Today's Visits</h3>
+              <span class="panel-link" onclick="switchView('schedule')">Full schedule →</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>Time</th><th>Client</th><th>Type</th><th>Staff</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>9:00 AM</td><td><div class="cell-name">Mrs Tan Bee Leng</div><div class="cell-sub">Blk 45 Toa Payoh</div></td><td>Morning Care</td><td>Sarah L.</td><td><span class="badge badge-info">En Route</span></td></tr>
+                <tr><td>9:30 AM</td><td><div class="cell-name">Mr Ahmad Bin Jalil</div><div class="cell-sub">Blk 12 Woodlands</div></td><td>Medication</td><td>James T.</td><td><span class="badge badge-ok">Completed</span></td></tr>
+                <tr><td>10:00 AM</td><td><div class="cell-name">Mdm Lim Ah Kow</div><div class="cell-sub">Blk 8 Clementi</div></td><td>Personal Care</td><td>Priya K.</td><td><span class="badge badge-neutral">Scheduled</span></td></tr>
+                <tr><td>11:30 AM</td><td><div class="cell-name">Mr Rajan Suresh</div><div class="cell-sub">Blk 203 Bishan</div></td><td>Physiotherapy</td><td>Chen W.</td><td><span class="badge badge-neutral">Scheduled</span></td></tr>
+                <tr><td>2:00 PM</td><td><div class="cell-name">Mrs Wong Mei Ling</div><div class="cell-sub">Blk 91 Jurong West</div></td><td>Companionship</td><td>Lisa T.</td><td><span class="badge badge-neutral">Scheduled</span></td></tr>
+                <tr><td>3:30 PM</td><td><div class="cell-name">Mr David Ng Chee Boon</div><div class="cell-sub">Blk 77 Bedok North</div></td><td>Medical Assist</td><td style="color:var(--err-fg);font-weight:500">Unassigned</td><td><span class="badge badge-err">Unassigned</span></td></tr>
+              </tbody>
+            </table>
+            <div class="load-more" onclick="switchView('schedule')">View all 18 visits</div>
+          </div>
+
+          <!-- Right column -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Alerts</h3>
+                <span class="badge badge-err">4</span>
+              </div>
+              <div class="alert-item">
+                <div class="alert-dot dot-err"></div>
+                <div class="alert-text"><div class="alert-title">Visit unassigned — Mr David Ng</div><div class="alert-desc">3:30 PM visit needs a staff member</div></div>
+                <div class="alert-time">Now</div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-dot dot-warn"></div>
+                <div class="alert-text"><div class="alert-title">Care plan overdue — Mrs Tan</div><div class="alert-desc">Review was due 30 Apr 2026</div></div>
+                <div class="alert-time">Today</div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-dot dot-warn"></div>
+                <div class="alert-text"><div class="alert-title">Staff absence — David Lee</div><div class="alert-desc">Called in sick · 3 visits affected</div></div>
+                <div class="alert-time">8:12 AM</div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-dot dot-ok"></div>
+                <div class="alert-text"><div class="alert-title">New client onboarded</div><div class="alert-desc">Mrs Patricia Goh assigned to Sarah L.</div></div>
+                <div class="alert-time">Yesterday</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h3>Quick Actions</h3></div>
+              <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                <button onclick="switchView('schedule')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--n200);border-radius:var(--r-md);background:var(--white);font-size:13px;color:var(--n700);cursor:pointer;transition:all .1s;text-align:left" onmouseover="this.style.borderColor='var(--primary-500)';this.style.color='var(--primary-700)';this.style.background='var(--primary-50)'" onmouseout="this.style.borderColor='var(--n200)';this.style.color='var(--n700)';this.style.background='var(--white)'">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+                  Schedule a new visit
+                </button>
+                <button onclick="switchView('clients')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--n200);border-radius:var(--r-md);background:var(--white);font-size:13px;color:var(--n700);cursor:pointer;transition:all .1s;text-align:left" onmouseover="this.style.borderColor='var(--primary-500)';this.style.color='var(--primary-700)';this.style.background='var(--primary-50)'" onmouseout="this.style.borderColor='var(--n200)';this.style.color='var(--n700)';this.style.background='var(--white)'">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Add a new client
+                </button>
+                <button onclick="switchView('care-plans')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--n200);border-radius:var(--r-md);background:var(--white);font-size:13px;color:var(--n700);cursor:pointer;transition:all .1s;text-align:left" onmouseover="this.style.borderColor='var(--primary-500)';this.style.color='var(--primary-700)';this.style.background='var(--primary-50)'" onmouseout="this.style.borderColor='var(--n200)';this.style.color='var(--n700)';this.style.background='var(--white)'">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+                  Review care plans <span style="color:var(--warn-fg)">(3 due)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ CLIENTS ════ -->
+      <div class="view" id="view-clients">
+        <div class="page-header">
+          <div><h2>Clients</h2><p class="page-sub">124 active clients across all care levels</p></div>
+          <button class="btn-sm btn-sm-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Client</button>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-search"><svg class="filter-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search by name, IC, or address…"></div>
+          <select class="filter-select"><option>All Status</option><option>Active</option><option>On Hold</option><option>Discharged</option></select>
+          <select class="filter-select"><option>All Care Levels</option><option>Basic</option><option>Standard</option><option>Complex</option></select>
+          <select class="filter-select"><option>All Staff</option><option>Sarah L.</option><option>James T.</option><option>Priya K.</option><option>Chen W.</option><option>Lisa T.</option></select>
+        </div>
+        <div class="panel">
+          <table class="data-table">
+            <thead><tr><th>Client</th><th>Age</th><th>Care Level</th><th>Assigned To</th><th>Last Visit</th><th>Next Visit</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="cell-name">Mrs Tan Bee Leng</div><div class="cell-sub">Blk 45 Toa Payoh Lor 6 #08-112</div></td><td>78</td><td><span class="badge badge-err">Complex</span></td><td>Sarah L.</td><td>Yesterday</td><td>Today, 9AM</td><td><span class="badge badge-ok">Active</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mr Ahmad Bin Jalil</div><div class="cell-sub">Blk 12 Woodlands Dr 14 #04-20</div></td><td>82</td><td><span class="badge badge-warn">Standard</span></td><td>James T.</td><td>Today</td><td>Mon, 9AM</td><td><span class="badge badge-ok">Active</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mdm Lim Ah Kow</div><div class="cell-sub">Blk 8 Clementi Ave 3 #12-44</div></td><td>75</td><td><span class="badge badge-neutral">Basic</span></td><td>Priya K.</td><td>29 Apr</td><td>Today, 10AM</td><td><span class="badge badge-ok">Active</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mr Rajan Suresh</div><div class="cell-sub">Blk 203 Bishan St 23 #05-88</div></td><td>69</td><td><span class="badge badge-warn">Standard</span></td><td>Chen W.</td><td>28 Apr</td><td>Today, 11:30AM</td><td><span class="badge badge-ok">Active</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mrs Wong Mei Ling</div><div class="cell-sub">Blk 91 Jurong West St 41 #03-05</div></td><td>88</td><td><span class="badge badge-err">Complex</span></td><td>Lisa T.</td><td>28 Apr</td><td>Today, 2PM</td><td><span class="badge badge-ok">Active</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mr David Ng Chee Boon</div><div class="cell-sub">Blk 77 Bedok North Ave 1 #10-12</div></td><td>73</td><td><span class="badge badge-warn">Standard</span></td><td style="color:var(--err-fg)">— Unassigned</td><td>26 Apr</td><td>Today, 3:30PM</td><td><span class="badge badge-err">Unassigned</span></td><td><span class="table-action">Assign</span></td></tr>
+              <tr><td><div class="cell-name">Mrs Patricia Goh</div><div class="cell-sub">Blk 11 Tampines St 12 #07-33</div></td><td>65</td><td><span class="badge badge-neutral">Basic</span></td><td>Sarah L.</td><td>New</td><td>2 May</td><td><span class="badge badge-primary">Onboarding</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mr Muthu Krishnan</div><div class="cell-sub">Blk 56 Geylang Lorong 25</div></td><td>80</td><td><span class="badge badge-warn">Standard</span></td><td>James T.</td><td>27 Apr</td><td>1 May</td><td><span class="badge badge-ok">Active</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mdm Chong Siew Lin</div><div class="cell-sub">Blk 334 Ang Mo Kio Ave 3</div></td><td>70</td><td><span class="badge badge-neutral">Basic</span></td><td>Priya K.</td><td>25 Apr</td><td>—</td><td><span class="badge badge-warn">On Hold</span></td><td><span class="table-action">View</span></td></tr>
+              <tr><td><div class="cell-name">Mrs Lee Geok Eng</div><div class="cell-sub">Blk 14 Queenstown Rd</div></td><td>91</td><td><span class="badge badge-err">Complex</span></td><td>Chen W.</td><td>29 Apr</td><td>1 May</td><td><span class="badge badge-ok">Active</span></td><td><span class="table-action">View</span></td></tr>
+            </tbody>
+          </table>
+          <div class="load-more">Load more clients (114 remaining)</div>
+        </div>
+      </div>
+
+      <!-- ════ SCHEDULE ════ -->
+      <div class="view" id="view-schedule">
+        <div class="page-header">
+          <div><h2>Schedule</h2><p class="page-sub">Week of 27 April – 3 May 2026</p></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="display:flex;align-items:center;background:var(--white);border:1px solid var(--n200);border-radius:var(--r-md);padding:3px">
+              <button style="border:none;background:transparent;padding:4px 10px;border-radius:5px;cursor:pointer;color:var(--n500);font-size:16px;line-height:1">‹</button>
+              <span style="font-size:13px;font-weight:500;color:var(--n900);padding:0 6px;white-space:nowrap">27 Apr – 3 May</span>
+              <button style="border:none;background:transparent;padding:4px 10px;border-radius:5px;cursor:pointer;color:var(--n500);font-size:16px;line-height:1">›</button>
+            </div>
+            <button class="btn-sm btn-sm-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Visit</button>
+          </div>
+        </div>
+        <div class="stats-grid" style="margin-bottom:18px">
+          <div class="stat-card"><div class="stat-label">This Week</div><div class="stat-value">87</div><div class="stat-delta">total visits scheduled</div></div>
+          <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value">42</div><div class="stat-delta"><span class="delta-up">↑ 48%</span> completion rate</div></div>
+          <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value">18</div><div class="stat-delta">7 done · 11 remaining</div></div>
+          <div class="stat-card"><div class="stat-label">Unassigned</div><div class="stat-value">3</div><div class="stat-delta"><span class="delta-down">Needs attention</span></div></div>
+        </div>
+        <div class="panel" style="overflow-x:auto">
+          <div class="schedule-grid" style="min-width:720px">
+            <div class="sch-day-head" style="background:var(--n50)"></div>
+            <div class="sch-day-head"><div class="sch-day-name">Mon</div><div class="sch-day-num">27</div></div>
+            <div class="sch-day-head"><div class="sch-day-name">Tue</div><div class="sch-day-num">28</div></div>
+            <div class="sch-day-head"><div class="sch-day-name">Wed</div><div class="sch-day-num">29</div></div>
+            <div class="sch-day-head" style="background:var(--primary-50)"><div class="sch-day-name" style="color:var(--primary-700)">Thu</div><div class="sch-day-num today">30</div></div>
+            <div class="sch-day-head"><div class="sch-day-name">Fri</div><div class="sch-day-num">1</div></div>
+            <div class="sch-day-head"><div class="sch-day-name">Sat</div><div class="sch-day-num">2</div></div>
+            <div class="sch-day-head"><div class="sch-day-name">Sun</div><div class="sch-day-num">3</div></div>
+            <!-- 8AM -->
+            <div class="sch-time">8 AM</div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mrs Tan · Sarah</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-medical">Mr Ng · Chen</span></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell today-col"></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mrs Goh · Sarah</span></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"></div>
+            <!-- 9AM -->
+            <div class="sch-time">9 AM</div>
+            <div class="sch-cell"><span class="visit-chip vc-medical">Mr Ahmad · James</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mrs Wong · Lisa</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mr Rajan · Chen</span></div>
+            <div class="sch-cell today-col"><span class="visit-chip vc-care">Mrs Tan · Sarah</span><span class="visit-chip vc-medical">Mr Ahmad · James</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-social">Mdm Chong · Priya</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mrs Lee · Chen</span></div>
+            <div class="sch-cell"></div>
+            <!-- 10AM -->
+            <div class="sch-time">10 AM</div>
+            <div class="sch-cell"><span class="visit-chip vc-social">Mdm Chong · Priya</span></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mrs Lee · Chen</span></div>
+            <div class="sch-cell today-col"><span class="visit-chip vc-care">Mdm Lim · Priya</span></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"></div>
+            <!-- 11AM -->
+            <div class="sch-time">11 AM</div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"><span class="visit-chip vc-medical">Mr Rajan · Chen</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mrs Goh · Sarah</span></div>
+            <div class="sch-cell today-col"><span class="visit-chip vc-medical">Mr Rajan · Chen</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mr Ahmad · James</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-social">Mrs Tan · Sarah</span></div>
+            <div class="sch-cell"></div>
+            <!-- 2PM -->
+            <div class="sch-time">2 PM</div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mrs Wong · Lisa</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-social">Mr Muthu · James</span></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell today-col"><span class="visit-chip vc-social">Mrs Wong · Lisa</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mdm Lim · Priya</span></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"></div>
+            <!-- 3PM -->
+            <div class="sch-time">3 PM</div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"><span class="visit-chip vc-care">Mr Ng · Chen</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-medical">Mrs Lee · Chen</span></div>
+            <div class="sch-cell today-col"><span class="visit-chip vc-err">Mr Ng · UNASSIGNED</span></div>
+            <div class="sch-cell"><span class="visit-chip vc-social">Mr Rajan · Chen</span></div>
+            <div class="sch-cell"></div>
+            <div class="sch-cell"></div>
+          </div>
+          <div style="padding:10px 14px;display:flex;gap:16px;border-top:1px solid var(--n50);font-size:12px;color:var(--n500)">
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--primary-50);display:inline-block"></span>Personal Care</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--info-bg);display:inline-block"></span>Medical</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--warn-bg);display:inline-block"></span>Social/Companionship</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--err-bg);display:inline-block"></span>Unassigned</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ CARE PLANS ════ -->
+      <div class="view" id="view-care-plans">
+        <div class="page-header">
+          <div><h2>Care Plans</h2><p class="page-sub">Active, under review, and pending care plans</p></div>
+          <button class="btn-sm btn-sm-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Plan</button>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-search"><svg class="filter-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search care plans…"></div>
+          <select class="filter-select"><option>All Status</option><option>Active</option><option>Under Review</option><option>Expired</option></select>
+          <select class="filter-select"><option>All Types</option><option>Personal Care</option><option>Dementia</option><option>Palliative</option><option>Post-stroke</option><option>Diabetes</option></select>
+        </div>
+        <div class="info-banner warn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <strong>3 care plans require immediate review</strong>&nbsp;— Please action before the deadline.
+        </div>
+        <div class="three-col">
+          <div class="cp-card">
+            <div class="cp-header"><div><div class="cp-client">Mrs Tan Bee Leng</div><div class="cp-type">Complex Home Care · Dementia</div></div><span class="badge badge-err">Overdue</span></div>
+            <div class="cp-dates">
+              <div class="cp-date-item"><span>Started</span>12 Jan 2026</div>
+              <div class="cp-date-item"><span>Review By</span>30 Apr 2026</div>
+              <div class="cp-date-item"><span>Visits/Wk</span>5</div>
+            </div>
+            <div class="cp-footer"><div class="cp-staff"><div class="cp-av av-green">SL</div>Sarah Lim</div><button class="btn-sm btn-sm-primary" style="font-size:12px;padding:5px 12px">Review Now</button></div>
+          </div>
+          <div class="cp-card">
+            <div class="cp-header"><div><div class="cp-client">Mr Rajan Suresh</div><div class="cp-type">Standard · Post-stroke Rehab</div></div><span class="badge badge-warn">Due Tomorrow</span></div>
+            <div class="cp-dates">
+              <div class="cp-date-item"><span>Started</span>5 Feb 2026</div>
+              <div class="cp-date-item"><span>Review By</span>1 May 2026</div>
+              <div class="cp-date-item"><span>Visits/Wk</span>3</div>
+            </div>
+            <div class="cp-footer"><div class="cp-staff"><div class="cp-av av-teal">CW</div>Chen Wei</div><button class="btn-sm btn-sm-ghost" style="font-size:12px;padding:5px 12px">Review</button></div>
+          </div>
+          <div class="cp-card">
+            <div class="cp-header"><div><div class="cp-client">Mrs Wong Mei Ling</div><div class="cp-type">Complex · Palliative Care</div></div><span class="badge badge-warn">Due in 3 days</span></div>
+            <div class="cp-dates">
+              <div class="cp-date-item"><span>Started</span>20 Mar 2026</div>
+              <div class="cp-date-item"><span>Review By</span>3 May 2026</div>
+              <div class="cp-date-item"><span>Visits/Wk</span>7</div>
+            </div>
+            <div class="cp-footer"><div class="cp-staff"><div class="cp-av av-rose">LT</div>Lisa Tan</div><button class="btn-sm btn-sm-ghost" style="font-size:12px;padding:5px 12px">Review</button></div>
+          </div>
+          <div class="cp-card">
+            <div class="cp-header"><div><div class="cp-client">Mr Ahmad Bin Jalil</div><div class="cp-type">Standard · Diabetes Management</div></div><span class="badge badge-ok">Active</span></div>
+            <div class="cp-dates">
+              <div class="cp-date-item"><span>Started</span>1 Mar 2026</div>
+              <div class="cp-date-item"><span>Review By</span>1 Jun 2026</div>
+              <div class="cp-date-item"><span>Visits/Wk</span>4</div>
+            </div>
+            <div class="cp-footer"><div class="cp-staff"><div class="cp-av av-amber">JT</div>James Tan</div><button class="btn-sm btn-sm-ghost" style="font-size:12px;padding:5px 12px">View</button></div>
+          </div>
+          <div class="cp-card">
+            <div class="cp-header"><div><div class="cp-client">Mdm Lim Ah Kow</div><div class="cp-type">Basic · Personal Hygiene Assist</div></div><span class="badge badge-ok">Active</span></div>
+            <div class="cp-dates">
+              <div class="cp-date-item"><span>Started</span>15 Apr 2026</div>
+              <div class="cp-date-item"><span>Review By</span>15 Jul 2026</div>
+              <div class="cp-date-item"><span>Visits/Wk</span>3</div>
+            </div>
+            <div class="cp-footer"><div class="cp-staff"><div class="cp-av av-violet">PK</div>Priya Kumar</div><button class="btn-sm btn-sm-ghost" style="font-size:12px;padding:5px 12px">View</button></div>
+          </div>
+          <div class="cp-card">
+            <div class="cp-header"><div><div class="cp-client">Mrs Patricia Goh</div><div class="cp-type">Basic · Initial Assessment</div></div><span class="badge badge-primary">Onboarding</span></div>
+            <div class="cp-dates">
+              <div class="cp-date-item"><span>Starts</span>2 May 2026</div>
+              <div class="cp-date-item"><span>Review By</span>—</div>
+              <div class="cp-date-item"><span>Visits/Wk</span>2</div>
+            </div>
+            <div class="cp-footer"><div class="cp-staff"><div class="cp-av av-green">SL</div>Sarah Lim</div><button class="btn-sm btn-sm-ghost" style="font-size:12px;padding:5px 12px">View</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ STAFF ════ -->
+      <div class="view" id="view-staff">
+        <div class="page-header">
+          <div><h2>Staff Directory</h2><p class="page-sub">13 staff members · 12 on duty today · 1 on leave</p></div>
+          <button class="btn-sm btn-sm-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Staff</button>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-search"><svg class="filter-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search staff…"></div>
+          <select class="filter-select"><option>All Roles</option><option>Care Worker</option><option>Senior Care Worker</option><option>Coordinator</option><option>Nurse</option><option>Physiotherapist</option></select>
+          <select class="filter-select"><option>All Status</option><option>On Duty</option><option>Off Duty</option><option>On Leave</option></select>
+        </div>
+        <div class="info-banner err" style="margin-bottom:16px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <strong>David Lee is on sick leave today</strong>&nbsp;— 3 visits are currently unassigned. <span style="text-decoration:underline;cursor:pointer" onclick="switchView('schedule')">Reassign now →</span>
+        </div>
+        <div class="staff-grid">
+          <div class="staff-card"><div class="staff-av av-green">SL</div><div><div class="staff-name">Sarah Lim</div><div class="staff-role-text">Care Coordinator</div></div><span class="badge badge-ok">On Duty</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>12 clients</div><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>4 today</div></div></div>
+          <div class="staff-card"><div class="staff-av av-amber">JT</div><div><div class="staff-name">James Tan</div><div class="staff-role-text">Senior Care Worker</div></div><span class="badge badge-ok">On Duty</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>9 clients</div><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>3 today</div></div></div>
+          <div class="staff-card"><div class="staff-av av-violet">PK</div><div><div class="staff-name">Priya Kumar</div><div class="staff-role-text">Care Worker</div></div><span class="badge badge-ok">On Duty</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>8 clients</div><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>3 today</div></div></div>
+          <div class="staff-card"><div class="staff-av av-teal">CW</div><div><div class="staff-name">Chen Wei</div><div class="staff-role-text">Physiotherapist</div></div><span class="badge badge-ok">On Duty</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>7 clients</div><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>4 today</div></div></div>
+          <div class="staff-card"><div class="staff-av av-rose">LT</div><div><div class="staff-name">Lisa Tan</div><div class="staff-role-text">Senior Care Worker</div></div><span class="badge badge-ok">On Duty</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>6 clients</div><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>2 today</div></div></div>
+          <div class="staff-card"><div class="staff-av av-emerald">MH</div><div><div class="staff-name">Mary Ho</div><div class="staff-role-text">Registered Nurse</div></div><span class="badge badge-ok">On Duty</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>10 clients</div><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>2 today</div></div></div>
+          <div class="staff-card"><div class="staff-av av-red">DL</div><div><div class="staff-name">David Lee</div><div class="staff-role-text">Care Worker</div></div><span class="badge badge-err">On Leave</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>5 clients</div><div class="staff-meta-item" style="color:var(--err-fg)">3 unassigned</div></div></div>
+          <div class="staff-card"><div class="staff-av av-orange">RP</div><div><div class="staff-name">Raj Pillai</div><div class="staff-role-text">Care Worker</div></div><span class="badge badge-neutral">Off Duty</span><div class="staff-meta"><div class="staff-meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>6 clients</div><div class="staff-meta-item" style="color:var(--n400)">On tomorrow</div></div></div>
+        </div>
+      </div>
+
+      <!-- ════ REPORTS ════ -->
+      <div class="view" id="view-reports">
+        <div class="page-header">
+          <div><h2>Reports</h2><p class="page-sub">Performance overview · April 2026</p></div>
+          <div style="display:flex;gap:10px">
+            <select class="filter-select"><option>April 2026</option><option>March 2026</option><option>Q1 2026</option></select>
+            <button class="btn-sm btn-sm-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export PDF</button>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="metric-label">Visits Completed</div><div class="metric-value">312</div><div class="metric-bar"><div class="metric-bar-fill" style="width:87%"></div></div><div class="metric-note">87% completion rate · Target 90%</div></div>
+          <div class="metric-card"><div class="metric-label">Care Hours Delivered</div><div class="metric-value">624</div><div class="metric-bar"><div class="metric-bar-fill" style="width:92%"></div></div><div class="metric-note">Target 680 hrs · 92% achieved</div></div>
+          <div class="metric-card"><div class="metric-label">Client Satisfaction</div><div class="metric-value">4.7</div><div class="metric-bar"><div class="metric-bar-fill" style="width:94%;background:#059669"></div></div><div class="metric-note">Average rating out of 5.0</div></div>
+          <div class="metric-card"><div class="metric-label">On-time Rate</div><div class="metric-value">91%</div><div class="metric-bar"><div class="metric-bar-fill" style="width:91%;background:#D97706"></div></div><div class="metric-note">Target 95% · Trending up</div></div>
+          <div class="metric-card"><div class="metric-label">New Clients</div><div class="metric-value">8</div><div class="metric-bar"><div class="metric-bar-fill" style="width:80%;background:#7C3AED"></div></div><div class="metric-note">↑ 3 more than March 2026</div></div>
+          <div class="metric-card"><div class="metric-label">Plans Reviewed</div><div class="metric-value">14</div><div class="metric-bar"><div class="metric-bar-fill" style="width:70%;background:#DC2626"></div></div><div class="metric-note">3 overdue · 70% on schedule</div></div>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><h3>Staff Performance — April 2026</h3></div>
+            <table class="data-table">
+              <thead><tr><th>Staff</th><th>Role</th><th>Visits</th><th>Hours</th><th>On-time</th><th>Rating</th></tr></thead>
+              <tbody>
+                <tr><td><div class="cell-name">Sarah Lim</div></td><td>Coordinator</td><td>68</td><td>136h</td><td><span class="badge badge-ok">95%</span></td><td>★ 4.9</td></tr>
+                <tr><td><div class="cell-name">James Tan</div></td><td>Sr. Care Worker</td><td>54</td><td>108h</td><td><span class="badge badge-ok">92%</span></td><td>★ 4.7</td></tr>
+                <tr><td><div class="cell-name">Priya Kumar</div></td><td>Care Worker</td><td>48</td><td>96h</td><td><span class="badge badge-warn">88%</span></td><td>★ 4.6</td></tr>
+                <tr><td><div class="cell-name">Chen Wei</div></td><td>Physiotherapist</td><td>42</td><td>84h</td><td><span class="badge badge-ok">93%</span></td><td>★ 4.8</td></tr>
+                <tr><td><div class="cell-name">Lisa Tan</div></td><td>Sr. Care Worker</td><td>38</td><td>76h</td><td><span class="badge badge-warn">85%</span></td><td>★ 4.5</td></tr>
+                <tr><td><div class="cell-name">David Lee</div></td><td>Care Worker</td><td>32</td><td>64h</td><td><span class="badge badge-err">78%</span></td><td>★ 4.3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Visit Types Breakdown</h3></div>
+            <div style="padding:18px;display:flex;flex-direction:column;gap:14px">
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500;color:var(--n800)">Personal Care</span><span style="color:var(--n400)">38% · 119 visits</span></div><div class="metric-bar"><div class="metric-bar-fill" style="width:38%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500;color:var(--n800)">Medication Support</span><span style="color:var(--n400)">24% · 75 visits</span></div><div class="metric-bar"><div class="metric-bar-fill" style="width:24%;background:#2563EB"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500;color:var(--n800)">Physiotherapy</span><span style="color:var(--n400)">18% · 56 visits</span></div><div class="metric-bar"><div class="metric-bar-fill" style="width:18%;background:#0891B2"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500;color:var(--n800)">Companionship</span><span style="color:var(--n400)">12% · 37 visits</span></div><div class="metric-bar"><div class="metric-bar-fill" style="width:12%;background:#D97706"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500;color:var(--n800)">Medical Assistance</span><span style="color:var(--n400)">8% · 25 visits</span></div><div class="metric-bar"><div class="metric-bar-fill" style="width:8%;background:#7C3AED"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const landingEl = document.getElementById('landing-layer');
+const authEl    = document.getElementById('auth-layer');
+const portalEl  = document.getElementById('portal-layer');
+
+/* ── LAYER HELPERS ── */
+function showLanding() {
+  landingEl.classList.remove('hidden');
+  authEl.classList.remove('visible');
+  portalEl.classList.remove('visible');
+}
+function showAuth(screenId) {
+  landingEl.classList.add('hidden');
+  authEl.classList.add('visible');
+  portalEl.classList.remove('visible');
+  showAuthScreen(screenId || 'auth-login');
+}
+
+/* ── AUTH SCREENS ── */
+function showAuthScreen(id) {
+  document.querySelectorAll('.auth-screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+}
+
+/* Landing → Auth */
+['nav-login', 'hero-login', 'cta-login'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => showAuth('auth-login'));
+});
+['nav-signup', 'hero-signup', 'cta-signup'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => showAuth('auth-signup'));
+});
+
+/* Auth → Landing */
+// Back button uses inline onclick="showLanding()"
+
+/* Within auth */
+document.getElementById('goto-reset').addEventListener('click',   e => { e.preventDefault(); showAuthScreen('auth-reset'); });
+document.getElementById('goto-signup').addEventListener('click',  e => { e.preventDefault(); showAuthScreen('auth-signup'); });
+document.getElementById('btn-back-login').addEventListener('click',   () => showAuthScreen('auth-login'));
+document.getElementById('btn-back-login-2').addEventListener('click', () => showAuthScreen('auth-login'));
+document.getElementById('signup-to-login').addEventListener('click', e => { e.preventDefault(); showAuthScreen('auth-login'); });
+document.getElementById('btn-signup-back-login').addEventListener('click', () => showAuthScreen('auth-login'));
+
+document.getElementById('btn-send-reset').addEventListener('click', () => {
+  const email = document.getElementById('reset-email').value.trim() || 'you@caringforlife.sg';
+  document.getElementById('sent-email-display').textContent = email;
+  showAuthScreen('auth-email-sent');
+});
+
+document.getElementById('btn-signup-submit').addEventListener('click', () => {
+  const email = document.getElementById('signup-email').value.trim() || 'you@caringforlife.sg';
+  document.getElementById('signup-email-display').textContent = email;
+  showAuthScreen('auth-signup-sent');
+});
+
+document.getElementById('btn-login').addEventListener('click', () => {
+  const raw = document.getElementById('login-email').value.trim();
+  const name = raw
+    ? raw.split('@')[0].split(/[._]/).map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ')
+    : 'Sarah Lim';
+  enterPortal(name);
+});
+
+/* ── PORTAL ── */
+function enterPortal(name) {
+  landingEl.classList.add('hidden');
+  authEl.classList.remove('visible');
+  portalEl.classList.add('visible');
+
+  const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  document.getElementById('sidebar-name').textContent = name;
+  document.getElementById('sidebar-avatar').textContent = initials;
+
+  const h = new Date().getHours();
+  const greeting = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcome-msg').textContent = `${greeting}, ${name.split(' ')[0]}`;
+  document.getElementById('welcome-date').textContent =
+    new Date().toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+    ' · 18 visits scheduled today';
+}
+
+/* Portal nav */
+const VIEW_TITLES = {
+  dashboard: 'Dashboard', clients: 'Clients', schedule: 'Schedule',
+  'care-plans': 'Care Plans', staff: 'Staff Directory', reports: 'Reports'
+};
+
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-view]').forEach(n => n.classList.remove('active'));
+  const target = document.getElementById('view-' + name);
+  const nav    = document.querySelector('.nav-item[data-view="' + name + '"]');
+  if (target) target.classList.add('active');
+  if (nav)    nav.classList.add('active');
+  document.getElementById('topbar-title').textContent = VIEW_TITLES[name] || '';
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+  item.addEventListener('click', () => switchView(item.dataset.view));
+});
+
+document.getElementById('btn-logout').addEventListener('click', () => {
+  switchView('dashboard');
+  showLanding();
+  window.scrollTo(0, 0);
+});
+</script>
+</body>
+</html>

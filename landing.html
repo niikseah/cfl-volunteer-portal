@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caring For Life — Volunteer Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS  (landing-only subset of portal.html :root)
+═══════════════════════════════════════════ */
+:root {
+  /* Primary — Olive Green */
+  --p50:  #EDF2E4; --p100: #D8E5C4; --p200: #C9D8A6;
+  --p500: #697F3E; --p700: #4E6029; --p900: #2E3A17;
+
+  /* Neutral */
+  --n900:#1A1A17; --n800:#2E2E2B; --n700:#44443F;
+  --n600:#5C5C56; --n500:#75756F; --n400:#909089;
+  --n300:#ABABAA; --n200:#C6C6C4; --n100:#E0E0DE;
+  --n50: #F5F5F4; --white:#FFFFFF;
+
+  /* Semantic (kept minimal — only error tones used by reset link hover) */
+  --err-fg:#BE3830; --err-bg:#FDECEA;
+
+  /* Surface */
+  --bg: #ECEDE8; --surface:#FFFFFF; --border:#E0E0DE;
+
+  /* Typography */
+  --serif: 'EB Garamond', Georgia, serif;
+  --sans:  'DM Sans', 'Helvetica Neue', sans-serif;
+
+  /* Radii */
+  --r-sm:4px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-full:9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(26,26,23,.05);
+  --shadow-md: 0 1px 4px rgba(26,26,23,.06), 0 4px 12px rgba(26,26,23,.04);
+}
+
+/* ═══════════════════════════════════════════
+   RESET / BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: var(--sans);
+  color: var(--n900);
+  background: var(--bg);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+button { font-family: var(--sans); cursor: pointer; }
+a { text-decoration: none; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--n200); border-radius: 3px; }
+
+/* ═══════════════════════════════════════════
+   SHARED BUTTONS  (subset used by landing)
+═══════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 22px; border-radius: var(--r-md);
+  font-family: var(--sans); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; border: 1.5px solid transparent;
+  letter-spacing: 0.01em; white-space: nowrap;
+}
+.btn-primary { background: var(--p500); color: var(--white); border-color: var(--p500); }
+.btn-primary:hover { background: var(--p700); border-color: var(--p700); }
+.btn-outline { background: transparent; color: var(--p700); border-color: var(--p500); }
+.btn-outline:hover { background: var(--p50); }
+.btn-ghost { background: transparent; color: var(--n600); border-color: var(--n200); }
+.btn-ghost:hover { background: var(--n50); border-color: var(--n300); color: var(--n900); }
+
+/* ═══════════════════════════════════════════
+   START / LANDING
+═══════════════════════════════════════════ */
+
+/* ── Top nav ────────────────────────────── */
+.l-nav {
+  position: sticky; top: 0; z-index: 200;
+  height: 64px; background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--n100);
+  display: flex; align-items: center;
+  padding: 0 48px; justify-content: space-between;
+}
+.l-nav-logo { height: 46px; }
+.l-nav-actions { display: flex; align-items: center; gap: 10px; }
+
+/* ── Hero ───────────────────────────────── */
+.l-hero {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 64px 24px 80px;
+  background: linear-gradient(170deg, #FFFFFF 0%, #F4F5EF 50%, #ECEDE8 100%);
+  position: relative; overflow: hidden;
+}
+.l-hero::before {
+  content: ''; position: absolute; top: -180px; right: -120px;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(105,127,62,0.10) 0%, transparent 65%);
+  pointer-events: none;
+}
+.l-hero::after {
+  content: ''; position: absolute; bottom: -120px; left: -100px;
+  width: 520px; height: 520px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(105,127,62,0.12) 0%, transparent 65%);
+  pointer-events: none;
+}
+.l-hero-illustration { position: relative; z-index: 1; margin-bottom: 32px; }
+.l-hero-illustration-img {
+  width: clamp(280px, 46vw, 560px);
+  height: auto; display: block; object-fit: contain;
+}
+.l-hero-tagline {
+  font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--p500); font-weight: 500; margin-bottom: 12px;
+  position: relative; z-index: 1;
+}
+.l-hero h1 {
+  font-family: var(--serif); font-size: clamp(44px, 6vw, 72px);
+  font-weight: 400; color: var(--n900); line-height: 1.1;
+  margin-bottom: 16px; position: relative; z-index: 1;
+}
+.l-hero h1 em { color: var(--p500); font-style: italic; }
+.l-hero p {
+  font-size: 16px; color: var(--n600); line-height: 1.75;
+  max-width: 480px; margin-bottom: 40px; position: relative; z-index: 1;
+}
+.l-hero-btns {
+  display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+  position: relative; z-index: 1;
+}
+.l-hero-reset {
+  margin-top: 12px; position: relative; z-index: 1;
+}
+.txt-link {
+  font-size: 13px; font-weight: 500; color: var(--p500); cursor: pointer;
+}
+.txt-link:hover { text-decoration: underline; }
+
+/* ── Footer ─────────────────────────────── */
+.l-footer {
+  background: var(--n900); padding: 22px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--n400); gap: 16px; flex-wrap: wrap;
+}
+.l-footer-logo {
+  height: 28px; opacity: 0.30; filter: brightness(0) invert(1);
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE  (mirrors portal.html @media (max-width: 560px))
+═══════════════════════════════════════════ */
+@media (max-width: 560px) {
+  .l-nav { padding: 0 16px; height: 56px; }
+  .l-nav-logo { height: 36px; }
+  .l-nav-actions .btn { padding: 7px 14px; font-size: 13px; }
+
+  .l-hero { padding: 44px 20px 64px; }
+  .l-hero-illustration-img { width: min(88vw, 360px); margin-left: auto; margin-right: auto; }
+  .l-hero-illustration { margin-bottom: 20px; }
+  .l-hero-tagline { font-size: 11px; }
+  .l-hero h1 { font-size: 40px; margin-bottom: 12px; }
+  .l-hero p  { font-size: 14px; margin-bottom: 28px; }
+
+  .l-footer {
+    padding: 18px 16px; flex-direction: column;
+    text-align: center; gap: 8px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LAYER 1 — START / LANDING
+     (extracted from portal.html #start-layer; out-of-scope
+      layers and dev controls are intentionally omitted)
+══════════════════════════════════════════════ -->
+
+<nav class="l-nav">
+  <img
+    src="caring/Logo-transparent-background-e1596370646433%201.png"
+    alt="Caring for Life"
+    class="l-nav-logo"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+  >
+  <span style="display:none;font-family:var(--serif);font-size:20px;color:var(--p700)">Caring for Life</span>
+</nav>
+
+<section class="l-hero">
+  <!-- Illustration: CFL infinity / handshake image -->
+  <div class="l-hero-illustration">
+    <img
+      src="Gemini_Generated_Image_y4w9p0y4w9p0y4w9%201.png"
+      alt="Caring For Life illustration"
+      class="l-hero-illustration-img"
+    >
+  </div>
+
+  <p class="l-hero-tagline">Putting Heart into Every Action</p>
+  <h1>Caring <em>For</em> Life</h1>
+  <p>Your hub for volunteer coordination, training management, and community impact — all in one place.</p>
+
+  <div class="l-hero-btns">
+    <button class="btn btn-primary" style="padding:12px 32px;font-size:15px;" data-action="login">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+        <polyline points="10 17 15 12 10 7"/>
+        <line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+      Login
+    </button>
+    <button class="btn btn-outline" style="padding:12px 32px;font-size:15px;" data-action="signup">
+      Sign Up
+    </button>
+  </div>
+
+  <div class="l-hero-reset">
+    <a href="#" class="txt-link" data-action="reset-demo">Email already sent? Open reset link (demo)</a>
+  </div>
+</section>
+
+<footer class="l-footer">
+  <img
+    src="caring/Logo-transparent-background-e1596370646433%201.png"
+    alt="Caring for Life"
+    class="l-footer-logo"
+    onerror="this.style.display='none'"
+  >
+  <span>© 2026 Caring For Life Singapore &nbsp;·&nbsp; Volunteer Management System v1.0</span>
+  <span>Powered by NUS Developer Group</span>
+</footer>
+
+<!-- ══════════════════════════════════════════════
+     Tiny JS: routes the landing CTAs back to portal.html
+     so demo links continue to work when this file lives
+     alongside portal.html. Drop this block if not needed.
+══════════════════════════════════════════════ -->
+<script>
+  document.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      const action = el.dataset.action;
+      // Map: login → portal.html#login, signup → #signup, reset-demo → #reset-new
+      const target =
+        action === 'login'      ? 'portal.html#login'      :
+        action === 'signup'     ? 'portal.html#signup'     :
+        action === 'reset-demo' ? 'portal.html#reset-new'  : null;
+      if (target) {
+        e.preventDefault();
+        window.location.href = target;
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

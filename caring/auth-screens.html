@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth Screen System — Design Spec</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ─── TOKENS ─── */
+:root {
+  --primary-50:  #EDF2E4;
+  --primary-200: #C9D8A6;
+  --primary-500: #697F3E;
+  --primary-700: #4E6029;
+  --primary-900: #2E3A17;
+
+  --n900: #1A1A17;
+  --n800: #2E2E2B;
+  --n700: #44443F;
+  --n600: #5C5C56;
+  --n500: #75756F;
+  --n400: #909089;
+  --n300: #ABABAA;
+  --n200: #C6C6C4;
+  --n100: #E0E0DE;
+  --n50:  #F5F5F4;
+  --white: #FFFFFF;
+
+  --err-fg: #BE3830;
+  --err-bg: #FDECEA;
+  --ok-fg:  #3D7A34;
+  --ok-bg:  #EBF5EA;
+
+  --sp1:  4px;
+  --sp2:  8px;
+  --sp3: 12px;
+  --sp4: 16px;
+  --sp6: 24px;
+  --sp8: 32px;
+  --sp12: 48px;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 16px;
+
+  --shadow-card: 0 1px 4px rgba(26,26,23,.06), 0 4px 12px rgba(26,26,23,.04);
+
+  --serif: 'EB Garamond', Georgia, serif;
+  --sans:  'DM Sans', 'Helvetica Neue', Helvetica, sans-serif;
+  --mono:  'JetBrains Mono', 'Courier New', monospace;
+}
+
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  background:#ECEDE8;
+  font-family:var(--sans);
+  color:var(--n900);
+  min-height:100vh;
+  line-height:1.5;
+}
+
+/* ─── SHELL ─── */
+.shell{
+  display:grid;
+  grid-template-columns:1fr 420px;
+  grid-template-rows:auto 1fr;
+  min-height:100vh;
+}
+
+/* ─── TOP NAV ─── */
+.topnav{
+  grid-column:1/-1;
+  background:var(--white);
+  border-bottom:1px solid var(--n100);
+  display:flex;
+  align-items:center;
+  gap:0;
+  padding:0 var(--sp6);
+  height:52px;
+}
+.brand{
+  font-family:var(--serif);
+  font-size:17px;
+  color:var(--n900);
+  margin-right:var(--sp8);
+  white-space:nowrap;
+  letter-spacing:0;
+}
+.brand span{color:var(--primary-500)}
+.nav-tabs{display:flex;gap:0;flex:1}
+.nav-tab{
+  padding:0 var(--sp4);
+  height:52px;
+  display:flex;align-items:center;
+  font-size:13px;font-weight:500;
+  color:var(--n400);
+  cursor:pointer;
+  border:none;background:none;
+  border-bottom:2px solid transparent;
+  transition:color .15s,border-color .15s;
+  font-family:var(--sans);
+  white-space:nowrap;
+}
+.nav-tab:hover{color:var(--n700)}
+.nav-tab.active{color:var(--primary-500);border-bottom-color:var(--primary-500)}
+
+.view-toggle{
+  display:flex;gap:var(--sp1);
+  background:var(--n50);
+  border-radius:var(--r-md);
+  padding:3px;
+}
+.view-btn{
+  padding:4px 12px;font-size:12px;font-weight:500;
+  color:var(--n500);border:none;background:transparent;
+  border-radius:6px;cursor:pointer;font-family:var(--sans);
+  transition:background .12s,color .12s;
+}
+.view-btn.active{background:var(--white);color:var(--n900);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* ─── PREVIEW AREA ─── */
+.preview-area{
+  background:#ECEDE8;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:var(--sp8);
+  overflow:auto;
+  min-height:0;
+}
+
+/* ─── SCREEN ─── */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ─── CARD ─── */
+.card{
+  width:360px;
+  background:var(--white);
+  border:1px solid var(--n100);
+  border-radius:var(--r-lg);
+  padding:var(--sp6);
+  box-shadow:var(--shadow-card);
+}
+
+/* Typography */
+.eyebrow{
+  font-size:11px;font-weight:500;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--n400);
+  margin-bottom:var(--sp4);
+}
+.heading{
+  font-family:var(--serif);
+  font-size:28px;font-weight:400;line-height:1.3;
+  color:var(--n900);
+  margin-bottom:var(--sp2);
+}
+.subtext{
+  font-size:14px;line-height:1.6;color:var(--n600);
+  margin-bottom:var(--sp6);
+}
+
+/* Field */
+.field{display:flex;flex-direction:column;gap:var(--sp1)}
+.lbl{
+  font-size:12px;font-weight:500;line-height:1.4;
+  letter-spacing:.01em;color:var(--n700);
+}
+.inp{
+  width:100%;
+  background:var(--white);
+  border:1px solid var(--n200);
+  border-radius:var(--r-md);
+  padding:10px var(--sp4);
+  font-family:var(--sans);font-size:16px;font-weight:400;
+  color:var(--n900);
+  outline:none;
+  transition:border .12s;
+  appearance:none;-webkit-appearance:none;
+}
+.inp::placeholder{color:var(--n400)}
+.inp:focus{border:1.5px solid var(--primary-500)}
+select.inp{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23909089' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:36px;cursor:pointer;
+}
+.helper{font-size:12px;line-height:1.5;color:var(--n400);margin-top:0}
+
+/* Phone stack */
+.phone-hstack{display:flex;gap:var(--sp2);align-items:flex-start}
+.phone-hstack .ext{width:96px;flex-shrink:0}
+.phone-hstack .num{flex:1}
+
+/* Form group */
+.fg{display:flex;flex-direction:column;gap:var(--sp4)}
+
+/* Divider */
+.divider{height:1px;background:var(--n100);margin:var(--sp6) 0}
+
+/* Buttons */
+.btn-primary{
+  display:block;width:100%;min-height:44px;
+  background:var(--primary-500);color:var(--white);
+  border:none;border-radius:var(--r-md);
+  padding:12px var(--sp6);
+  font-family:var(--sans);font-size:15px;font-weight:500;
+  letter-spacing:.01em;cursor:pointer;
+  transition:background .12s;
+  text-align:center;
+}
+.btn-primary:hover{background:var(--primary-700)}
+.btn-ghost{
+  display:block;width:100%;min-height:44px;
+  background:transparent;color:var(--primary-500);
+  border:1.5px solid var(--n200);border-radius:var(--r-md);
+  padding:12px var(--sp6);
+  font-family:var(--sans);font-size:15px;font-weight:500;
+  cursor:pointer;transition:border-color .12s,background .12s;
+  text-align:center;
+}
+.btn-ghost:hover{border-color:var(--primary-500);background:var(--primary-50)}
+.action-stack{display:flex;flex-direction:column;gap:var(--sp3)}
+
+/* Link row */
+.link-row{display:flex;justify-content:flex-end}
+.link-row a,.inline-link{
+  font-size:13px;font-weight:500;color:var(--primary-500);
+  text-decoration:none;
+}
+.inline-link:hover,.link-row a:hover{text-decoration:underline}
+.footer-note{
+  text-align:center;margin-top:var(--sp4);
+  font-size:13px;color:var(--n600);
+}
+
+/* Success state */
+.success-icon-wrap{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--ok-bg);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:var(--sp4);
+}
+.success-banner{
+  background:var(--ok-bg);border-radius:var(--r-md);
+  padding:var(--sp3) var(--sp4);margin-bottom:var(--sp6);
+}
+.success-banner p:first-child{font-size:13px;font-weight:500;color:var(--ok-fg)}
+.success-banner p:last-child{font-size:12px;color:var(--ok-fg);margin-top:4px;opacity:.8}
+
+/* Spacer */
+.gap6{height:var(--sp6)}
+.gap4{height:var(--sp4)}
+
+/* ─── SPEC PANEL ─── */
+.spec-panel{
+  background:var(--white);
+  border-left:1px solid var(--n100);
+  overflow-y:auto;
+  display:none;
+  padding:0;
+}
+.spec-panel.active{display:block}
+
+.spec-section{
+  border-bottom:1px solid var(--n100);
+  padding:var(--sp4) var(--sp6);
+}
+.spec-section:last-child{border-bottom:none}
+.spec-section-title{
+  font-size:10px;font-weight:500;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--n300);
+  margin-bottom:var(--sp3);
+  display:flex;align-items:center;gap:var(--sp2);
+}
+.spec-section-title::after{
+  content:'';flex:1;height:1px;background:var(--n100);
+}
+
+.spec-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:5px 0;font-size:12px;gap:8px;
+  border-bottom:1px solid var(--n50);
+}
+.spec-row:last-child{border-bottom:none}
+.sk{color:var(--n600);flex-shrink:0;line-height:1.4}
+.sv{
+  font-family:var(--mono);font-size:11px;
+  color:var(--n900);font-weight:500;
+  background:var(--n50);border-radius:var(--r-sm);
+  padding:2px 6px;text-align:right;white-space:nowrap;
+}
+.sv.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.sv.brand{background:var(--primary-50);color:var(--primary-700)}
+.sv.err{background:var(--err-bg);color:var(--err-fg)}
+
+.gap-diagram{
+  background:var(--n50);border-radius:var(--r-md);
+  padding:var(--sp3);margin-top:var(--sp3);
+  font-family:var(--mono);font-size:11px;
+  line-height:2.2;color:var(--n700);
+}
+.gap-diagram .gap-line{
+  display:flex;align-items:center;gap:8px;
+  font-size:10px;color:var(--n400);
+}
+.gap-diagram .gap-badge{
+  display:inline-block;
+  background:var(--primary-50);color:var(--primary-700);
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  padding:1px 6px;border-radius:var(--r-sm);
+  white-space:nowrap;
+}
+.gap-diagram .elem{color:var(--n900);font-weight:500}
+
+/* ─── CODE VIEW ─── */
+.code-area{
+  grid-column:1/-1;
+  background:#1A1A17;
+  overflow:auto;
+  padding:var(--sp6);
+  display:none;
+}
+.code-area.active{
+  display:block;
+}
+pre{
+  font-family:var(--mono);font-size:13px;line-height:1.7;
+  color:#C6C6C4;white-space:pre;
+}
+.c-tag{color:#C9D8A6}
+.c-attr{color:#909089}
+.c-val{color:#B5A077}
+.c-comment{color:#44443F;font-style:italic}
+.c-cls{color:#8BAF55}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--n200);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <span class="brand">auth<span>.</span>system</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-screen="signup">Sign-up</button>
+    <button class="nav-tab" data-screen="login">Login</button>
+    <button class="nav-tab" data-screen="reset">Reset Password</button>
+    <button class="nav-tab" data-screen="email-sent">Check Email</button>
+  </div>
+  <div class="view-toggle">
+    <button class="view-btn active" data-view="preview">Preview</button>
+    <button class="view-btn" data-view="spec">Spec</button>
+    <button class="view-btn" data-view="code">Tailwind</button>
+  </div>
+</nav>
+
+<!-- ════════════ PREVIEW AREA ════════════ -->
+<main class="preview-area" id="preview-area">
+
+  <!-- SIGN-UP -->
+  <div class="screen active" id="s-signup">
+    <div class="card">
+      <p class="eyebrow">Account · Sign Up</p>
+      <h2 class="heading">Create your account</h2>
+      <p class="subtext">Fill in your details to get started.</p>
+
+      <div class="fg">
+        <!-- Full Name -->
+        <div class="field">
+          <label class="lbl">Full Name</label>
+          <input class="inp" type="text" placeholder="Jane Appleseed">
+        </div>
+        <!-- Email -->
+        <div class="field">
+          <label class="lbl">Email</label>
+          <input class="inp" type="email" placeholder="jane@example.com">
+        </div>
+        <!-- Password -->
+        <div class="field">
+          <label class="lbl">Password</label>
+          <input class="inp" type="password" placeholder="Minimum 8 characters">
+          <span class="helper">Must include a number and a symbol.</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="fg">
+        <!-- Gender -->
+        <div class="field">
+          <label class="lbl">Gender</label>
+          <select class="inp">
+            <option value="" disabled selected>Select gender</option>
+            <option>Female</option>
+            <option>Male</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+          </select>
+        </div>
+        <!-- DOB -->
+        <div class="field">
+          <label class="lbl">Date of Birth</label>
+          <input class="inp" type="date">
+          <span class="helper">Used to verify your age.</span>
+        </div>
+        <!-- Phone -->
+        <div class="field">
+          <label class="lbl">Contact Number</label>
+          <div class="phone-hstack">
+            <div class="ext">
+              <select class="inp" style="font-size:14px;padding-right:28px">
+                <option>🇸🇬 +65</option>
+                <option>🇺🇸 +1</option>
+                <option>🇬🇧 +44</option>
+                <option>🇦🇺 +61</option>
+                <option>🇮🇳 +91</option>
+              </select>
+            </div>
+            <div class="num">
+              <input class="inp" type="tel" placeholder="9123 4567">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap6"></div>
+      <button class="btn-primary" id="signup-submit" type="button">Create account</button>
+      <p class="footer-note">Already have an account? <a class="inline-link" href="#" id="signup-to-login">Sign in</a></p>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="screen" id="s-login">
+    <div class="card">
+      <p class="eyebrow">Account · Login</p>
+      <h2 class="heading">Welcome back</h2>
+      <p class="subtext">Sign in to continue to your account.</p>
+
+      <div class="fg">
+        <div class="field">
+          <label class="lbl">Email</label>
+          <input class="inp" type="email" placeholder="jane@example.com">
+        </div>
+        <div class="field">
+          <label class="lbl">Password</label>
+          <input class="inp" type="password" placeholder="Enter your password">
+        </div>
+        <div class="link-row">
+          <a href="#" id="login-to-reset">Forgot password?</a>
+        </div>
+      </div>
+
+      <div class="gap6"></div>
+      <button class="btn-primary" id="login-submit" type="button">Sign in</button>
+      <p class="footer-note">No account yet? <a class="inline-link" href="#" id="login-to-signup">Create one</a></p>
+    </div>
+  </div>
+
+  <!-- RESET PASSWORD -->
+  <div class="screen" id="s-reset">
+    <div class="card">
+      <p class="eyebrow">Account · Reset Password</p>
+      <h2 class="heading">Forgot your password?</h2>
+      <p class="subtext">Enter your email and we'll send a magic link to reset it. No password required.</p>
+
+      <div class="fg">
+        <div class="field">
+          <label class="lbl">Email address</label>
+          <input class="inp" type="email" placeholder="jane@example.com">
+          <span class="helper">We'll send a one-time link to this address.</span>
+        </div>
+      </div>
+
+      <div class="gap6"></div>
+      <div class="action-stack">
+        <button class="btn-primary" id="reset-send-link" type="button">Send magic link</button>
+        <button class="btn-ghost" id="reset-back-login" type="button">Back to sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK EMAIL -->
+  <div class="screen" id="s-email-sent">
+    <div class="card">
+      <p class="eyebrow">Account · Reset Password</p>
+      <div class="success-icon-wrap">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3D7A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </div>
+      <h2 class="heading">Check your email</h2>
+      <p class="subtext">We sent a magic link to <strong style="color:var(--n900)" id="success-email">jane@example.com</strong>. It expires in 15 minutes.</p>
+      <div class="success-banner">
+        <p id="success-banner-title">&#10003; Magic link sent successfully</p>
+        <p>Check your spam folder if you don't see it within a minute.</p>
+      </div>
+      <div class="action-stack">
+        <button class="btn-ghost" id="success-resend" type="button">Resend magic link</button>
+        <button class="btn-ghost" id="success-back-login" type="button" style="color:var(--n600);border-color:var(--n100)">Back to sign in</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ════════════ SPEC PANEL ════════════ -->
+<aside class="spec-panel" id="spec-panel">
+
+  <!-- SIGNUP SPEC -->
+  <div class="screen active" id="spec-signup">
+
+    <div class="spec-section">
+      <div class="spec-section-title">Input Field — Anatomy</div>
+      <div class="spec-row"><span class="sk">Auto Layout</span><span class="sv">Vertical · Hug</span></div>
+      <div class="spec-row"><span class="sk">Label font</span><span class="sv">HN 12/500</span></div>
+      <div class="spec-row"><span class="sk">Label color</span><span class="sv brand">neutral/700</span></div>
+      <div class="spec-row"><span class="sk">Label → Field gap</span><span class="sv brand">space/1 · 4px</span></div>
+      <div class="spec-row"><span class="sk">Field padding V</span><span class="sv">10px</span></div>
+      <div class="spec-row"><span class="sk">Field padding H</span><span class="sv">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="sk">Fill</span><span class="sv">base/white</span></div>
+      <div class="spec-row"><span class="sk">Border (resting)</span><span class="sv">1px neutral/200</span></div>
+      <div class="spec-row"><span class="sk">Border (focus)</span><span class="sv brand">1.5px primary/500</span></div>
+      <div class="spec-row"><span class="sk">Border (error)</span><span class="sv err">1.5px error/fg</span></div>
+      <div class="spec-row"><span class="sk">Radius</span><span class="sv">radius/md · 8px</span></div>
+      <div class="spec-row"><span class="sk">Placeholder</span><span class="sv">neutral/400</span></div>
+      <div class="spec-row"><span class="sk">Entered text</span><span class="sv">neutral/900</span></div>
+      <div class="spec-row"><span class="sk">Helper gap</span><span class="sv">space/1 · 4px</span></div>
+      <div class="spec-row"><span class="sk">Helper font</span><span class="sv">HN 12/400</span></div>
+      <div class="spec-row"><span class="sk">Helper color</span><span class="sv">neutral/400</span></div>
+    </div>
+
+    <div class="spec-section">
+      <div class="spec-section-title">Dropdown Selector — Gender</div>
+      <div class="spec-row"><span class="sk">Derives from</span><span class="sv">Text Input</span></div>
+      <div class="spec-row"><span class="sk">Figma width</span><span class="sv">Fill container</span></div>
+      <div class="spec-row"><span class="sk">Padding L</span><span class="sv">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="sk">Padding R</span><span class="sv">36px (chevron room)</span></div>
+      <div class="spec-row"><span class="sk">Chevron inset</span><span class="sv">12px from right</span></div>
+      <div class="spec-row"><span class="sk">Chevron color</span><span class="sv">neutral/400</span></div>
+      <div class="spec-row"><span class="sk">Unselected text</span><span class="sv">neutral/400</span></div>
+      <div class="spec-row"><span class="sk">Selected text</span><span class="sv">neutral/900</span></div>
+    </div>
+
+    <div class="spec-section">
+      <div class="spec-section-title">Date Selector — DOB</div>
+      <div class="spec-row"><span class="sk">Derives from</span><span class="sv">Text Input</span></div>
+      <div class="spec-row"><span class="sk">Figma width</span><span class="sv">Fill container</span></div>
+      <div class="spec-row"><span class="sk">Padding V / H</span><span class="sv">10px / 16px</span></div>
+      <div class="spec-row"><span class="sk">Radius</span><span class="sv">radius/md · 8px</span></div>
+      <div class="spec-row"><span class="sk">Helper text</span><span class="sv">neutral/400 · 12px</span></div>
+    </div>
+
+    <div class="spec-section">
+      <div class="spec-section-title">Phone H-Stack — Contact Number</div>
+      <div class="spec-row"><span class="sk">Stack direction</span><span class="sv">Horizontal</span></div>
+      <div class="spec-row"><span class="sk">Alignment</span><span class="sv">Top (not center)</span></div>
+      <div class="spec-row"><span class="sk">Gap</span><span class="sv">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="sk">Ext (Dropdown)</span><span class="sv">Fixed · 96px</span></div>
+      <div class="spec-row"><span class="sk">Figma: Ext width</span><span class="sv">Fixed width</span></div>
+      <div class="spec-row"><span class="sk">Number (Input)</span><span class="sv">Flex · 1</span></div>
+      <div class="spec-row"><span class="sk">Figma: Num width</span><span class="sv">Fill container</span></div>
+    </div>
+
+    <div class="spec-section">
+      <div class="spec-section-title">Sign-up — Vertical Gap Map</div>
+      <div class="gap-diagram">
+        <div class="elem">Eyebrow</div>
+        <div class="gap-line">└─ <span class="gap-badge">implicit · 16px mb</span></div>
+        <div class="elem">Heading (AG 28px)</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/2 · 8px</span></div>
+        <div class="elem">Sub-text</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/6 · 24px</span></div>
+        <div class="elem">── Group 1 (gap: 16px) ──</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Full Name</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Email</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Password + helper</div>
+        <div class="gap-line">└─ <span class="gap-badge">divider: space/6 · 24px ×2</span></div>
+        <div class="elem">── Group 2 (gap: 16px) ──</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Gender</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Date of Birth + helper</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Contact Number</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/6 · 24px</span></div>
+        <div class="elem">Primary Button</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/4 · 16px</span></div>
+        <div class="elem">Footer link row</div>
+      </div>
+    </div>
+
+    <div class="spec-section">
+      <div class="spec-section-title">Primary Button</div>
+      <div class="spec-row"><span class="sk">Padding V</span><span class="sv">space/3 · 12px</span></div>
+      <div class="spec-row"><span class="sk">Padding H</span><span class="sv">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="sk">Min height</span><span class="sv">44px (touch target)</span></div>
+      <div class="spec-row"><span class="sk">Fill</span><span class="sv brand">primary/500</span></div>
+      <div class="spec-row"><span class="sk">Fill (hover)</span><span class="sv brand">primary/700</span></div>
+      <div class="spec-row"><span class="sk">Label</span><span class="sv">white · HN 15/500</span></div>
+      <div class="spec-row"><span class="sk">Radius</span><span class="sv">radius/md · 8px</span></div>
+      <div class="spec-row"><span class="sk">Figma width</span><span class="sv">Fill container</span></div>
+      <div class="spec-row"><span class="sk">Rule</span><span class="sv">1 per screen max</span></div>
+    </div>
+
+  </div><!-- /spec-signup -->
+
+  <!-- LOGIN SPEC -->
+  <div class="screen" id="spec-login">
+    <div class="spec-section">
+      <div class="spec-section-title">Login — Vertical Gap Map</div>
+      <div class="gap-diagram">
+        <div class="elem">Eyebrow</div>
+        <div class="gap-line">└─ <span class="gap-badge">implicit · 16px mb</span></div>
+        <div class="elem">Heading</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/2 · 8px</span></div>
+        <div class="elem">Sub-text</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/6 · 24px</span></div>
+        <div class="elem">Email field</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/4 · 16px</span></div>
+        <div class="elem">Password field</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/2 · 8px</span> ← tight, link attaches to field</div>
+        <div class="elem">"Forgot password?" →</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/6 · 24px</span></div>
+        <div class="elem">Primary Button</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/4 · 16px</span></div>
+        <div class="elem">Footer link row</div>
+      </div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-section-title">Forgot Password Link</div>
+      <div class="spec-row"><span class="sk">Font</span><span class="sv">HN 13/500</span></div>
+      <div class="spec-row"><span class="sk">Color</span><span class="sv brand">primary/500</span></div>
+      <div class="spec-row"><span class="sk">Alignment</span><span class="sv">Right (flex end)</span></div>
+      <div class="spec-row"><span class="sk">Gap above (from field)</span><span class="sv">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="sk">Gap below (to btn)</span><span class="sv">space/6 · 24px</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-section-title">Shared Component Refs</div>
+      <div class="spec-row"><span class="sk">Email input</span><span class="sv">← Input Field spec</span></div>
+      <div class="spec-row"><span class="sk">Password input</span><span class="sv">← Input Field spec</span></div>
+      <div class="spec-row"><span class="sk">Primary button</span><span class="sv">← Button spec</span></div>
+    </div>
+  </div>
+
+  <!-- RESET SPEC -->
+  <div class="screen" id="spec-reset">
+    <div class="spec-section">
+      <div class="spec-section-title">Reset Password — Vertical Gap Map</div>
+      <div class="gap-diagram">
+        <div class="elem">Eyebrow</div>
+        <div class="gap-line">└─ <span class="gap-badge">implicit · 16px mb</span></div>
+        <div class="elem">Heading</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/2 · 8px</span></div>
+        <div class="elem">Sub-text (2 lines)</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/6 · 24px</span></div>
+        <div class="elem">Email field + helper</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/6 · 24px</span></div>
+        <div class="elem">── Action Stack ──</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Primary: "Send magic link"</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/3 · 12px</span></div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Ghost: "Back to sign in"</div>
+      </div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-section-title">Ghost Button</div>
+      <div class="spec-row"><span class="sk">Background</span><span class="sv">transparent</span></div>
+      <div class="spec-row"><span class="sk">Border</span><span class="sv">1.5px neutral/200</span></div>
+      <div class="spec-row"><span class="sk">Border (hover)</span><span class="sv brand">primary/500</span></div>
+      <div class="spec-row"><span class="sk">Background (hover)</span><span class="sv brand">primary/50</span></div>
+      <div class="spec-row"><span class="sk">Label color</span><span class="sv brand">primary/500</span></div>
+      <div class="spec-row"><span class="sk">Padding V</span><span class="sv">space/3 · 12px</span></div>
+      <div class="spec-row"><span class="sk">Padding H</span><span class="sv">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="sk">Min height</span><span class="sv">44px</span></div>
+      <div class="spec-row"><span class="sk">Radius</span><span class="sv">radius/md · 8px</span></div>
+    </div>
+  </div>
+
+  <!-- EMAIL SENT SPEC -->
+  <div class="screen" id="spec-email-sent">
+    <div class="spec-section">
+      <div class="spec-section-title">Check Email — Vertical Gap Map</div>
+      <div class="gap-diagram">
+        <div class="elem">Eyebrow</div>
+        <div class="gap-line">└─ <span class="gap-badge">implicit · 16px mb</span></div>
+        <div class="elem">Success Icon (56×56)</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/4 · 16px</span></div>
+        <div class="elem">Heading</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/2 · 8px</span></div>
+        <div class="elem">Sub-text (with email bold)</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/4 · 16px</span></div>
+        <div class="elem">Success Banner</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/6 · 24px (mb)</span></div>
+        <div class="elem">── Action Stack ──</div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Ghost: "Resend magic link"</div>
+        <div class="gap-line">└─ <span class="gap-badge">space/3 · 12px</span></div>
+        <div class="gap-line">&nbsp;&nbsp;&nbsp;Muted Ghost: "Back to sign in"</div>
+      </div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-section-title">Success Icon</div>
+      <div class="spec-row"><span class="sk">Size</span><span class="sv">56 × 56px</span></div>
+      <div class="spec-row"><span class="sk">Shape</span><span class="sv">radius/full · circle</span></div>
+      <div class="spec-row"><span class="sk">Fill</span><span class="sv ok">success/bg</span></div>
+      <div class="spec-row"><span class="sk">Icon stroke</span><span class="sv ok">success/fg</span></div>
+      <div class="spec-row"><span class="sk">Icon size</span><span class="sv">26px</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-section-title">Success Banner</div>
+      <div class="spec-row"><span class="sk">Fill</span><span class="sv ok">success/bg</span></div>
+      <div class="spec-row"><span class="sk">Text color</span><span class="sv ok">success/fg</span></div>
+      <div class="spec-row"><span class="sk">Padding V</span><span class="sv">space/3 · 12px</span></div>
+      <div class="spec-row"><span class="sk">Padding H</span><span class="sv">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="sk">Radius</span><span class="sv">radius/md · 8px</span></div>
+      <div class="spec-row"><span class="sk">Primary line</span><span class="sv">HN 13/500</span></div>
+      <div class="spec-row"><span class="sk">Secondary line</span><span class="sv">HN 12/400 · 80% opacity</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-section-title">Muted Ghost Button</div>
+      <div class="spec-row"><span class="sk">Label color</span><span class="sv">neutral/600</span></div>
+      <div class="spec-row"><span class="sk">Border</span><span class="sv">neutral/100</span></div>
+      <div class="spec-row"><span class="sk">Use case</span><span class="sv">de-emphasis</span></div>
+    </div>
+  </div>
+
+</aside><!-- /spec-panel -->
+
+<!-- ════════════ CODE VIEW ════════════ -->
+<div class="code-area" id="code-area">
+<pre id="code-content"></pre>
+</div>
+
+</div><!-- /shell -->
+
+<script>
+/* ── CODE SNIPPETS ── */
+const codeMap = {
+  signup: `<span class="c-comment">/* ── SIGN-UP SCREEN — Tailwind CSS ─────────────────────────── */</span>
+
+<span class="c-comment">/* Page wrapper */</span>
+<span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"min-h-screen bg-[#F5F5F4] flex items-center justify-center p-8"</span><span class="c-tag">&gt;</span>
+
+  <span class="c-comment">/* Card */</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"w-[360px] rounded-2xl border border-[#E0E0DE] bg-white p-6
+              shadow-[0_1px_4px_rgba(26,26,23,0.06),0_4px_12px_rgba(26,26,23,0.04)]"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-comment">/* Eyebrow */</span>
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mb-4 text-[11px] font-medium uppercase tracking-[.07em] text-[#909089]"</span><span class="c-tag">&gt;</span>
+      Account · Sign Up
+    <span class="c-tag">&lt;/p&gt;</span>
+
+    <span class="c-comment">/* Heading — Apple Garamond / serif */</span>
+    <span class="c-tag">&lt;h2</span> <span class="c-attr">class</span>=<span class="c-val">"font-serif text-[28px] font-normal leading-[1.3] text-[#1A1A17]"</span><span class="c-tag">&gt;</span>
+      Create your account
+    <span class="c-tag">&lt;/h2&gt;</span>
+
+    <span class="c-comment">/* Sub-text — space/2 below heading, space/6 before first field */</span>
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mt-2 mb-6 text-sm leading-[1.6] text-[#5C5C56]"</span><span class="c-tag">&gt;</span>
+      Fill in your details to get started.
+    <span class="c-tag">&lt;/p&gt;</span>
+
+    <span class="c-comment">/* ── Group 1: Identity (gap-4 = space/4 = 16px between fields) */</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-4"</span><span class="c-tag">&gt;</span>
+
+      <span class="c-comment">/* Input Field — Full Name */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>  <span class="c-comment">/* gap-1 = space/1 = 4px label→field */</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>
+          Full Name
+        <span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"text"</span>
+               <span class="c-attr">placeholder</span>=<span class="c-val">"Jane Appleseed"</span>
+               <span class="c-attr">class</span>=<span class="c-val">"w-full rounded-lg border border-[#C6C6C4] bg-white
+                      px-4 py-[10px] text-base text-[#1A1A17]
+                      placeholder:text-[#909089] outline-none
+                      transition-[border-color,border-width] duration-[120ms]
+                      focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+      <span class="c-comment">/* Input Field — Email */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>
+          Email
+        <span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"email"</span> <span class="c-attr">placeholder</span>=<span class="c-val">"jane@example.com"</span>
+               <span class="c-attr">class</span>=<span class="c-val">"w-full rounded-lg border border-[#C6C6C4] bg-white
+                      px-4 py-[10px] text-base placeholder:text-[#909089] outline-none
+                      focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+      <span class="c-comment">/* Input Field — Password (with helper text) */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>
+          Password
+        <span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"password"</span> <span class="c-attr">placeholder</span>=<span class="c-val">"Minimum 8 characters"</span>
+               <span class="c-attr">class</span>=<span class="c-val">"w-full rounded-lg border border-[#C6C6C4] bg-white
+                      px-4 py-[10px] text-base placeholder:text-[#909089] outline-none
+                      focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;span</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] leading-[1.5] text-[#909089]"</span><span class="c-tag">&gt;</span>
+          Must include a number and a symbol.
+        <span class="c-tag">&lt;/span&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+    <span class="c-tag">&lt;/div&gt;</span> <span class="c-comment">/* end Group 1 */</span>
+
+    <span class="c-comment">/* Divider — my-6 = space/6 = 24px above + 24px below */</span>
+    <span class="c-tag">&lt;hr</span> <span class="c-attr">class</span>=<span class="c-val">"my-6 border-[#E0E0DE]"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-comment">/* ── Group 2: Profile (gap-4 = 16px) */</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-4"</span><span class="c-tag">&gt;</span>
+
+      <span class="c-comment">/* Dropdown — Gender */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>
+          Gender
+        <span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-tag">&lt;select</span> <span class="c-attr">class</span>=<span class="c-val">"w-full appearance-none rounded-lg border border-[#C6C6C4] bg-white
+                       bg-[url('chevron.svg')] bg-no-repeat bg-[right_12px_center]
+                       px-4 pr-9 py-[10px] text-base text-[#1A1A17] outline-none
+                       focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+          <span class="c-tag">&lt;option</span> <span class="c-attr">value</span>=<span class="c-val">""</span> <span class="c-attr">disabled</span> <span class="c-attr">selected</span> <span class="c-attr">class</span>=<span class="c-val">"text-[#909089]"</span><span class="c-tag">&gt;</span>Select gender<span class="c-tag">&lt;/option&gt;</span>
+          <span class="c-tag">&lt;option&gt;</span>Female<span class="c-tag">&lt;/option&gt;</span>
+          <span class="c-tag">&lt;option&gt;</span>Male<span class="c-tag">&lt;/option&gt;</span>
+          <span class="c-tag">&lt;option&gt;</span>Non-binary<span class="c-tag">&lt;/option&gt;</span>
+          <span class="c-tag">&lt;option&gt;</span>Prefer not to say<span class="c-tag">&lt;/option&gt;</span>
+        <span class="c-tag">&lt;/select&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+      <span class="c-comment">/* Date Selector — DOB */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>
+          Date of Birth
+        <span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"date"</span>
+               <span class="c-attr">class</span>=<span class="c-val">"w-full rounded-lg border border-[#C6C6C4] bg-white
+                      px-4 py-[10px] text-base text-[#1A1A17] outline-none
+                      focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;span</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] leading-[1.5] text-[#909089]"</span><span class="c-tag">&gt;</span>
+          Used to verify your age.
+        <span class="c-tag">&lt;/span&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+      <span class="c-comment">/* Phone H-Stack — Contact Number */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>
+          Contact Number
+        <span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-comment">/* H-Stack: gap-2 = space/2 = 8px */</span>
+        <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex items-start gap-2"</span><span class="c-tag">&gt;</span>
+
+          <span class="c-comment">/* Ext Dropdown — fixed width 96px */</span>
+          <span class="c-tag">&lt;select</span> <span class="c-attr">class</span>=<span class="c-val">"w-24 shrink-0 appearance-none rounded-lg border border-[#C6C6C4]
+                         bg-white px-3 pr-7 py-[10px] text-sm text-[#1A1A17] outline-none
+                         focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+            <span class="c-tag">&lt;option&gt;</span>+65<span class="c-tag">&lt;/option&gt;</span>
+            <span class="c-tag">&lt;option&gt;</span>+1<span class="c-tag">&lt;/option&gt;</span>
+            <span class="c-tag">&lt;option&gt;</span>+44<span class="c-tag">&lt;/option&gt;</span>
+          <span class="c-tag">&lt;/select&gt;</span>
+
+          <span class="c-comment">/* Number Input — fill remaining space */</span>
+          <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"tel"</span> <span class="c-attr">placeholder</span>=<span class="c-val">"9123 4567"</span>
+                 <span class="c-attr">class</span>=<span class="c-val">"min-w-0 flex-1 rounded-lg border border-[#C6C6C4] bg-white
+                        px-4 py-[10px] text-base placeholder:text-[#909089] outline-none
+                        focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+
+        <span class="c-tag">&lt;/div&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+    <span class="c-tag">&lt;/div&gt;</span> <span class="c-comment">/* end Group 2 */</span>
+
+    <span class="c-comment">/* Primary Button — mt-6 = space/6 = 24px gap from last field */</span>
+    <span class="c-tag">&lt;button</span> <span class="c-attr">class</span>=<span class="c-val">"mt-6 w-full min-h-[44px] rounded-lg bg-[#697F3E] px-6 py-3
+                   text-[15px] font-medium tracking-[.01em] text-white
+                   transition-colors duration-[120ms] hover:bg-[#4E6029]"</span><span class="c-tag">&gt;</span>
+      Create account
+    <span class="c-tag">&lt;/button&gt;</span>
+
+    <span class="c-comment">/* Footer link — mt-4 = space/4 = 16px */</span>
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mt-4 text-center text-[13px] text-[#5C5C56]"</span><span class="c-tag">&gt;</span>
+      Already have an account?
+      <span class="c-tag">&lt;a</span> <span class="c-attr">href</span>=<span class="c-val">"#"</span> <span class="c-attr">class</span>=<span class="c-val">"font-medium text-[#697F3E] hover:underline"</span><span class="c-tag">&gt;</span>Sign in<span class="c-tag">&lt;/a&gt;</span>
+    <span class="c-tag">&lt;/p&gt;</span>
+
+  <span class="c-tag">&lt;/div&gt;</span> <span class="c-comment">/* end card */</span>
+<span class="c-tag">&lt;/div&gt;</span> <span class="c-comment">/* end page wrapper */</span>`,
+
+  login: `<span class="c-comment">/* ── LOGIN SCREEN — Tailwind CSS ───────────────────────────── */</span>
+
+<span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"min-h-screen bg-[#F5F5F4] flex items-center justify-center p-8"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"w-[360px] rounded-2xl border border-[#E0E0DE] bg-white p-6
+              shadow-[0_1px_4px_rgba(26,26,23,0.06),0_4px_12px_rgba(26,26,23,0.04)]"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mb-4 text-[11px] font-medium uppercase tracking-[.07em] text-[#909089]"</span><span class="c-tag">&gt;</span>Account · Login<span class="c-tag">&lt;/p&gt;</span>
+    <span class="c-tag">&lt;h2</span> <span class="c-attr">class</span>=<span class="c-val">"font-serif text-[28px] font-normal leading-[1.3] text-[#1A1A17]"</span><span class="c-tag">&gt;</span>Welcome back<span class="c-tag">&lt;/h2&gt;</span>
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mt-2 mb-6 text-sm leading-[1.6] text-[#5C5C56]"</span><span class="c-tag">&gt;</span>Sign in to continue to your account.<span class="c-tag">&lt;/p&gt;</span>
+
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-4"</span><span class="c-tag">&gt;</span>
+
+      <span class="c-comment">/* Email */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>Email<span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"email"</span> <span class="c-attr">placeholder</span>=<span class="c-val">"jane@example.com"</span>
+               <span class="c-attr">class</span>=<span class="c-val">"w-full rounded-lg border border-[#C6C6C4] bg-white
+                      px-4 py-[10px] text-base placeholder:text-[#909089] outline-none
+                      focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+      <span class="c-comment">/* Password */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>Password<span class="c-tag">&lt;/label&gt;</span>
+        <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"password"</span> <span class="c-attr">placeholder</span>=<span class="c-val">"Enter your password"</span>
+               <span class="c-attr">class</span>=<span class="c-val">"w-full rounded-lg border border-[#C6C6C4] bg-white
+                      px-4 py-[10px] text-base placeholder:text-[#909089] outline-none
+                      focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+      <span class="c-comment">/* Forgot link — gap-2 (8px) above, flush right */</span>
+      <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex justify-end -mt-2"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;a</span> <span class="c-attr">href</span>=<span class="c-val">"#"</span> <span class="c-attr">class</span>=<span class="c-val">"text-[13px] font-medium text-[#697F3E] hover:underline"</span><span class="c-tag">&gt;</span>
+          Forgot password?
+        <span class="c-tag">&lt;/a&gt;</span>
+      <span class="c-tag">&lt;/div&gt;</span>
+
+    <span class="c-tag">&lt;/div&gt;</span>
+
+    <span class="c-tag">&lt;button</span> <span class="c-attr">class</span>=<span class="c-val">"mt-6 w-full min-h-[44px] rounded-lg bg-[#697F3E] px-6 py-3
+                   text-[15px] font-medium tracking-[.01em] text-white
+                   transition-colors duration-[120ms] hover:bg-[#4E6029]"</span><span class="c-tag">&gt;</span>
+      Sign in
+    <span class="c-tag">&lt;/button&gt;</span>
+
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mt-4 text-center text-[13px] text-[#5C5C56]"</span><span class="c-tag">&gt;</span>
+      No account yet?
+      <span class="c-tag">&lt;a</span> <span class="c-attr">href</span>=<span class="c-val">"#"</span> <span class="c-attr">class</span>=<span class="c-val">"font-medium text-[#697F3E] hover:underline"</span><span class="c-tag">&gt;</span>Create one<span class="c-tag">&lt;/a&gt;</span>
+    <span class="c-tag">&lt;/p&gt;</span>
+
+  <span class="c-tag">&lt;/div&gt;</span>
+<span class="c-tag">&lt;/div&gt;</span>`,
+
+  reset: `<span class="c-comment">/* ── RESET PASSWORD — Tailwind CSS ─────────────────────────── */</span>
+
+<span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"min-h-screen bg-[#F5F5F4] flex items-center justify-center p-8"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"w-[360px] rounded-2xl border border-[#E0E0DE] bg-white p-6
+              shadow-[0_1px_4px_rgba(26,26,23,0.06),0_4px_12px_rgba(26,26,23,0.04)]"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mb-4 text-[11px] font-medium uppercase tracking-[.07em] text-[#909089]"</span><span class="c-tag">&gt;</span>Account · Reset Password<span class="c-tag">&lt;/p&gt;</span>
+    <span class="c-tag">&lt;h2</span> <span class="c-attr">class</span>=<span class="c-val">"font-serif text-[28px] font-normal leading-[1.3] text-[#1A1A17]"</span><span class="c-tag">&gt;</span>Forgot your password?<span class="c-tag">&lt;/h2&gt;</span>
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mt-2 mb-6 text-sm leading-[1.6] text-[#5C5C56]"</span><span class="c-tag">&gt;</span>
+      Enter your email and we'll send a magic link to reset it.
+    <span class="c-tag">&lt;/p&gt;</span>
+
+    <span class="c-comment">/* Email field */</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-1"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;label</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] font-medium leading-[1.4] tracking-[.01em] text-[#44443F]"</span><span class="c-tag">&gt;</span>
+        Email address
+      <span class="c-tag">&lt;/label&gt;</span>
+      <span class="c-tag">&lt;input</span> <span class="c-attr">type</span>=<span class="c-val">"email"</span> <span class="c-attr">placeholder</span>=<span class="c-val">"jane@example.com"</span>
+             <span class="c-attr">class</span>=<span class="c-val">"w-full rounded-lg border border-[#C6C6C4] bg-white
+                    px-4 py-[10px] text-base placeholder:text-[#909089] outline-none
+                    focus:border-[1.5px] focus:border-[#697F3E]"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;span</span> <span class="c-attr">class</span>=<span class="c-val">"text-[12px] leading-[1.5] text-[#909089]"</span><span class="c-tag">&gt;</span>
+        We'll send a one-time link to this address.
+      <span class="c-tag">&lt;/span&gt;</span>
+    <span class="c-tag">&lt;/div&gt;</span>
+
+    <span class="c-comment">/* Action stack — mt-6 = space/6 = 24px, gap-3 = space/3 = 12px */</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"mt-6 flex flex-col gap-3"</span><span class="c-tag">&gt;</span>
+
+      <span class="c-comment">/* Primary CTA */</span>
+      <span class="c-tag">&lt;button</span> <span class="c-attr">class</span>=<span class="c-val">"w-full min-h-[44px] rounded-lg bg-[#697F3E] px-6 py-3
+                     text-[15px] font-medium tracking-[.01em] text-white
+                     transition-colors duration-[120ms] hover:bg-[#4E6029]"</span><span class="c-tag">&gt;</span>
+        Send magic link
+      <span class="c-tag">&lt;/button&gt;</span>
+
+      <span class="c-comment">/* Ghost — Back to sign in */</span>
+      <span class="c-tag">&lt;button</span> <span class="c-attr">class</span>=<span class="c-val">"w-full min-h-[44px] rounded-lg border-[1.5px] border-[#C6C6C4]
+                     bg-transparent px-6 py-3 text-[15px] font-medium text-[#697F3E]
+                     transition-colors duration-[120ms]
+                     hover:border-[#697F3E] hover:bg-[#EDF2E4]"</span><span class="c-tag">&gt;</span>
+        Back to sign in
+      <span class="c-tag">&lt;/button&gt;</span>
+
+    <span class="c-tag">&lt;/div&gt;</span>
+
+  <span class="c-tag">&lt;/div&gt;</span>
+<span class="c-tag">&lt;/div&gt;</span>`,
+
+  'email-sent': `<span class="c-comment">/* ── CHECK EMAIL (Success State) — Tailwind CSS ──────────── */</span>
+
+<span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"min-h-screen bg-[#F5F5F4] flex items-center justify-center p-8"</span><span class="c-tag">&gt;</span>
+  <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"w-[360px] rounded-2xl border border-[#E0E0DE] bg-white p-6
+              shadow-[0_1px_4px_rgba(26,26,23,0.06),0_4px_12px_rgba(26,26,23,0.04)]"</span><span class="c-tag">&gt;</span>
+
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mb-4 text-[11px] font-medium uppercase tracking-[.07em] text-[#909089]"</span><span class="c-tag">&gt;</span>Account · Reset Password<span class="c-tag">&lt;/p&gt;</span>
+
+    <span class="c-comment">/* Success icon — 56×56, circle, success/bg fill */</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"mb-4 flex h-14 w-14 items-center justify-center
+                rounded-full bg-[#EBF5EA]"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;svg</span> <span class="c-attr">width</span>=<span class="c-val">"26"</span> <span class="c-attr">height</span>=<span class="c-val">"26"</span> <span class="c-attr">viewBox</span>=<span class="c-val">"0 0 24 24"</span> <span class="c-attr">fill</span>=<span class="c-val">"none"</span>
+           <span class="c-attr">stroke</span>=<span class="c-val">"#3D7A34"</span> <span class="c-attr">stroke-width</span>=<span class="c-val">"2"</span>
+           <span class="c-attr">stroke-linecap</span>=<span class="c-val">"round"</span> <span class="c-attr">stroke-linejoin</span>=<span class="c-val">"round"</span><span class="c-tag">&gt;</span>
+        <span class="c-tag">&lt;path</span> <span class="c-attr">d</span>=<span class="c-val">"M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"</span><span class="c-tag">/&gt;</span>
+        <span class="c-tag">&lt;polyline</span> <span class="c-attr">points</span>=<span class="c-val">"22,6 12,13 2,6"</span><span class="c-tag">/&gt;</span>
+      <span class="c-tag">&lt;/svg&gt;</span>
+    <span class="c-tag">&lt;/div&gt;</span>
+
+    <span class="c-tag">&lt;h2</span> <span class="c-attr">class</span>=<span class="c-val">"font-serif text-[28px] font-normal leading-[1.3] text-[#1A1A17]"</span><span class="c-tag">&gt;</span>
+      Check your email
+    <span class="c-tag">&lt;/h2&gt;</span>
+
+    <span class="c-comment">/* mt-2 = space/2 = 8px. Email address bold in neutral/900 */</span>
+    <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mt-2 text-sm leading-[1.6] text-[#5C5C56]"</span><span class="c-tag">&gt;</span>
+      We sent a magic link to
+      <span class="c-tag">&lt;strong</span> <span class="c-attr">class</span>=<span class="c-val">"font-medium text-[#1A1A17]"</span><span class="c-tag">&gt;</span>jane@example.com<span class="c-tag">&lt;/strong&gt;</span>.
+      It expires in 15 minutes.
+    <span class="c-tag">&lt;/p&gt;</span>
+
+    <span class="c-comment">/* Success banner — mt-4 = space/4 = 16px */</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"mt-4 mb-6 rounded-lg bg-[#EBF5EA] px-4 py-3"</span><span class="c-tag">&gt;</span>
+      <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"text-[13px] font-medium text-[#3D7A34]"</span><span class="c-tag">&gt;</span>&#10003; Magic link sent successfully<span class="c-tag">&lt;/p&gt;</span>
+      <span class="c-tag">&lt;p</span> <span class="c-attr">class</span>=<span class="c-val">"mt-1 text-[12px] text-[#3D7A34] opacity-80"</span><span class="c-tag">&gt;</span>
+        Check your spam folder if you don't see it.
+      <span class="c-tag">&lt;/p&gt;</span>
+    <span class="c-tag">&lt;/div&gt;</span>
+
+    <span class="c-comment">/* Action stack — gap-3 = space/3 = 12px */</span>
+    <span class="c-tag">&lt;div</span> <span class="c-attr">class</span>=<span class="c-val">"flex flex-col gap-3"</span><span class="c-tag">&gt;</span>
+
+      <span class="c-tag">&lt;button</span> <span class="c-attr">class</span>=<span class="c-val">"w-full min-h-[44px] rounded-lg border-[1.5px] border-[#C6C6C4]
+                     bg-transparent px-6 py-3 text-[15px] font-medium text-[#697F3E]
+                     transition-colors hover:border-[#697F3E] hover:bg-[#EDF2E4]"</span><span class="c-tag">&gt;</span>
+        Resend magic link
+      <span class="c-tag">&lt;/button&gt;</span>
+
+      <span class="c-comment">/* Muted ghost — neutral label + neutral/100 border */</span>
+      <span class="c-tag">&lt;button</span> <span class="c-attr">class</span>=<span class="c-val">"w-full min-h-[44px] rounded-lg border-[1.5px] border-[#E0E0DE]
+                     bg-transparent px-6 py-3 text-[15px] font-medium text-[#5C5C56]
+                     transition-colors hover:border-[#C6C6C4]"</span><span class="c-tag">&gt;</span>
+        Back to sign in
+      <span class="c-tag">&lt;/button&gt;</span>
+
+    <span class="c-tag">&lt;/div&gt;</span>
+
+  <span class="c-tag">&lt;/div&gt;</span>
+<span class="c-tag">&lt;/div&gt;</span>`
+};
+
+/* ── STATE ── */
+let currentScreen = 'signup';
+let currentView   = 'preview';
+
+function switchScreen(name) {
+  currentScreen = name;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const activeTab = document.querySelector('.nav-tab[data-screen="' + name + '"]');
+  if (activeTab) activeTab.classList.add('active');
+
+  // preview screens
+  document.querySelectorAll('#preview-area .screen').forEach(s => s.classList.remove('active'));
+  const ps = document.getElementById('s-' + name);
+  if (ps) ps.classList.add('active');
+
+  // spec panels
+  document.querySelectorAll('#spec-panel .screen').forEach(s => s.classList.remove('active'));
+  const ss = document.getElementById('spec-' + name);
+  if (ss) ss.classList.add('active');
+
+  // code
+  const cc = document.getElementById('code-content');
+  if (cc) cc.innerHTML = codeMap[name] || '';
+}
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  const activeViewBtn = document.querySelector('.view-btn[data-view="' + view + '"]');
+  if (activeViewBtn) activeViewBtn.classList.add('active');
+
+  const preview = document.getElementById('preview-area');
+  const spec    = document.getElementById('spec-panel');
+  const code    = document.getElementById('code-area');
+  const shell   = document.getElementById('shell');
+
+  // Reset
+  preview.style.display = '';
+  spec.classList.remove('active');
+  code.classList.remove('active');
+
+  if (view === 'preview') {
+    shell.style.gridTemplateColumns = '1fr';
+    spec.classList.remove('active');
+    code.classList.remove('active');
+  } else if (view === 'spec') {
+    shell.style.gridTemplateColumns = '1fr 420px';
+    spec.classList.add('active');
+    code.classList.remove('active');
+  } else if (view === 'code') {
+    shell.style.gridTemplateColumns = '1fr';
+    preview.style.display = 'none';
+    spec.classList.remove('active');
+    code.classList.add('active');
+    const cc = document.getElementById('code-content');
+    if (cc) cc.innerHTML = codeMap[currentScreen] || '';
+  }
+}
+
+function navigateTo(name, updateHash = true) {
+  switchScreen(name);
+  if (updateHash) window.location.hash = name;
+}
+
+document.querySelectorAll('.nav-tab').forEach((tab) => {
+  tab.addEventListener('click', () => navigateTo(tab.dataset.screen));
+});
+
+document.querySelectorAll('.view-btn').forEach((button) => {
+  button.addEventListener('click', () => switchView(button.dataset.view));
+});
+
+document.getElementById('signup-to-login').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigateTo('login');
+});
+document.getElementById('signup-submit').addEventListener('click', () => navigateTo('login'));
+
+document.getElementById('login-to-signup').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigateTo('signup');
+});
+document.getElementById('login-to-reset').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigateTo('reset');
+});
+document.getElementById('login-submit').addEventListener('click', () => navigateTo('email-sent'));
+
+document.getElementById('reset-back-login').addEventListener('click', () => navigateTo('login'));
+document.getElementById('reset-send-link').addEventListener('click', () => {
+  const emailInput = document.querySelector('#s-reset input[type="email"]');
+  const email = emailInput && emailInput.value.trim() ? emailInput.value.trim() : 'jane@example.com';
+  document.getElementById('success-email').textContent = email;
+  document.getElementById('success-banner-title').innerHTML = '&#10003; Magic link sent successfully';
+  navigateTo('email-sent');
+});
+
+document.getElementById('success-resend').addEventListener('click', () => {
+  document.getElementById('success-banner-title').textContent = '✓ Magic link resent';
+});
+document.getElementById('success-back-login').addEventListener('click', () => navigateTo('login'));
+
+window.addEventListener('hashchange', () => {
+  const route = window.location.hash.replace('#', '');
+  const validRoutes = ['signup', 'login', 'reset', 'email-sent'];
+  switchScreen(validRoutes.includes(route) ? route : 'signup');
+});
+
+const initialRoute = window.location.hash.replace('#', '');
+const validRoutes = ['signup', 'login', 'reset', 'email-sent'];
+switchScreen(validRoutes.includes(initialRoute) ? initialRoute : 'signup');
+switchView('preview');
+document.getElementById('code-content').innerHTML = codeMap[currentScreen];
+</script>
+</body>
+</html>

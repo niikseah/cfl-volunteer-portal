@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Token Manifest</title>
+<style>
+  :root {
+    --primary: #697F3E;
+    --primary-dark: #4E6029;
+    --primary-light: #8FA558;
+    --primary-bg: #F3F6EC;
+    --neutral-900: #1A1A17;
+    --neutral-800: #2E2E2B;
+    --neutral-700: #44443F;
+    --neutral-600: #5C5C56;
+    --neutral-500: #75756F;
+    --neutral-400: #909089;
+    --neutral-300: #ABABAA;
+    --neutral-200: #C6C6C4;
+    --neutral-100: #E0E0DE;
+    --neutral-50: #F5F5F4;
+    --success: #3D7A34;
+    --success-bg: #EBF5EA;
+    --warning: #B5710E;
+    --warning-bg: #FEF3E2;
+    --error: #BE3830;
+    --error-bg: #FDECEA;
+    --font-serif: 'Apple Garamond', 'Garamond', Georgia, serif;
+    --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --bg: #FAFAF9;
+    --surface: #FFFFFF;
+    --border: #E4E4E2;
+    --text-primary: #1A1A17;
+    --text-secondary: #5C5C56;
+    --text-muted: #909089;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 48px 32px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .manifest-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+  .manifest-header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .manifest-header h1 {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  .manifest-header p {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 48px;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header h2 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+  .section-number {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* Token Table */
+  .token-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .token-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 12px 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .token-table th:first-child { padding-left: 0; }
+  .token-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--neutral-50);
+    vertical-align: middle;
+    color: var(--text-primary);
+  }
+  .token-table td:first-child { padding-left: 0; }
+  .token-table tr:last-child td { border-bottom: none; }
+
+  /* Color Swatch */
+  .swatch-row { display: flex; align-items: center; gap: 10px; }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.08);
+    flex-shrink: 0;
+  }
+  .swatch-label { font-size: 13px; color: var(--text-primary); }
+
+  /* Color Bands */
+  .color-band-group { margin-bottom: 20px; }
+  .color-band-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .color-band {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 52px;
+  }
+  .color-band.primary-band {
+    grid-template-columns: repeat(5, 1fr);
+    height: 52px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .color-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4px 6px;
+    position: relative;
+  }
+  .color-cell-label {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.7;
+    line-height: 1.2;
+  }
+
+  /* Semantic row */
+  .semantic-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .semantic-card {
+    border-radius: 8px;
+    padding: 14px;
+    border: 1px solid rgba(0,0,0,0.07);
+  }
+  .semantic-card .s-name {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .semantic-card .s-hex {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .semantic-card .s-token {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    opacity: 0.7;
+  }
+
+  /* Type Preview */
+  .type-preview-cell { padding: 12px 0 !important; }
+  .preview-h1 { font-family: var(--font-serif); font-size: 28px; font-weight: 400; line-height: 1.2; color: var(--text-primary); }
+  .preview-h2 { font-family: var(--font-serif); font-size: 20px; font-weight: 400; line-height: 1.3; color: var(--text-primary); }
+  .preview-body { font-family: var(--font-sans); font-size: 16px; font-weight: 400; line-height: 1.6; color: var(--text-primary); }
+  .preview-caption { font-family: var(--font-sans); font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--text-secondary); }
+
+  /* Mono value */
+  .mono {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--neutral-50);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Spacing Visual */
+  .spacing-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .spacing-bar {
+    background: var(--primary-bg);
+    border: 1px solid var(--primary);
+    border-radius: 2px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Radius Visual */
+  .radius-demo {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-bg);
+    border: 1.5px solid var(--primary);
+  }
+
+  /* Tag */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--primary-bg);
+    color: var(--primary-dark);
+  }
+
+  .col-name { font-weight: 500; }
+  .col-token { font-family: 'Courier New', monospace; font-size: 11px; color: var(--text-secondary); }
+
+  /* Footer */
+  .footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .primary-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="manifest-header">
+  <div class="eyebrow"><span class="primary-dot"></span>Design Token Manifest</div>
+  <h1>Visual Language Reference</h1>
+  <p>Typography &nbsp;·&nbsp; Apple Garamond &amp; Helvetica Neue &nbsp;·&nbsp; Primary Brand <span style="font-family:monospace;">#697F3E</span> &nbsp;·&nbsp; 8px Grid &nbsp;·&nbsp; Generated April 2026</p>
+</div>
+
+
+<!-- SECTION 1: COLOR PALETTE -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <h2>Color Palette</h2>
+  </div>
+
+  <!-- Primary Color -->
+  <div class="color-band-group">
+    <div class="color-band-label">Primary — Olive</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-radius:8px;overflow:hidden;height:64px;margin-bottom:12px;">
+      <div class="color-cell" style="background:#EDF2E4;">
+        <div class="color-cell-label" style="color:#4E6029;">50</div>
+      </div>
+      <div class="color-cell" style="background:#C9D8A6;">
+        <div class="color-cell-label" style="color:#4E6029;">200</div>
+      </div>
+      <div class="color-cell" style="background:#697F3E;">
+        <div class="color-cell-label" style="color:#fff;opacity:0.9;">500</div>
+      </div>
+      <div class="color-cell" style="background:#4E6029;">
+        <div class="color-cell-label" style="color:#fff;opacity:0.9;">700</div>
+      </div>
+      <div class="color-cell" style="background:#2E3A17;">
+        <div class="color-cell-label" style="color:#fff;opacity:0.9;">900</div>
+      </div>
+    </div>
+    <table class="token-table">
+      <thead>
+        <tr>
+          <th>Swatch</th>
+          <th>Token</th>
+          <th>Hex Value</th>
+          <th>Usage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="swatch-row"><div class="swatch" style="background:#EDF2E4;"></div></div></td>
+          <td><span class="col-token">color.primary.50</span></td>
+          <td><span class="mono">#EDF2E4</span></td>
+          <td class="col-name" style="color:var(--text-secondary)">Backgrounds, tinted surfaces</td>
+        </tr>
+        <tr>
+          <td><div class="swatch-row"><div class="swatch" style="background:#C9D8A6;"></div></div></td>
+          <td><span class="col-token">color.primary.200</span></td>
+          <td><span class="mono">#C9D8A6</span></td>
+          <td class="col-name" style="color:var(--text-secondary)">Hover states, light fills</td>
+        </tr>
+        <tr>
+          <td><div class="swatch-row"><div class="swatch" style="background:#697F3E;"></div></div></td>
+          <td><span class="col-token">color.primary.500</span></td>
+          <td><span class="mono">#697F3E</span></td>
+          <td class="col-name" style="color:var(--text-secondary)"><strong>Brand primary</strong> — buttons, links, key UI</td>
+        </tr>
+        <tr>
+          <td><div class="swatch-row"><div class="swatch" style="background:#4E6029;"></div></div></td>
+          <td><span class="col-token">color.primary.700</span></td>
+          <td><span class="mono">#4E6029</span></td>
+          <td class="col-name" style="color:var(--text-secondary)">Pressed states, borders</td>
+        </tr>
+        <tr>
+          <td><div class="swatch-row"><div class="swatch" style="background:#2E3A17;"></div></div></td>
+          <td><span class="col-token">color.primary.900</span></td>
+          <td><span class="mono">#2E3A17</span></td>
+          <td class="col-name" style="color:var(--text-secondary)">Text on light primary bg</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Neutral Scale -->
+  <div class="color-band-group" style="margin-top:28px;">
+    <div class="color-band-label">Neutral Scale</div>
+    <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:0;border-radius:8px;overflow:hidden;height:52px;margin-bottom:12px;">
+      <div style="background:#1A1A17;"></div>
+      <div style="background:#2E2E2B;"></div>
+      <div style="background:#44443F;"></div>
+      <div style="background:#5C5C56;"></div>
+      <div style="background:#75756F;"></div>
+      <div style="background:#909089;"></div>
+      <div style="background:#ABABAA;"></div>
+      <div style="background:#C6C6C4;"></div>
+      <div style="background:#E0E0DE;"></div>
+      <div style="background:#F5F5F4; border: 1px solid #E4E4E2;"></div>
+    </div>
+    <table class="token-table">
+      <thead>
+        <tr>
+          <th>Swatch</th>
+          <th>Token</th>
+          <th>Hex Value</th>
+          <th>Usage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="swatch" style="background:#1A1A17;"></div></td>
+          <td><span class="col-token">color.neutral.900</span></td>
+          <td><span class="mono">#1A1A17</span></td>
+          <td style="color:var(--text-secondary)">Primary text, headings</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#2E2E2B;"></div></td>
+          <td><span class="col-token">color.neutral.800</span></td>
+          <td><span class="mono">#2E2E2B</span></td>
+          <td style="color:var(--text-secondary)">Body text on dark bg</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#44443F;"></div></td>
+          <td><span class="col-token">color.neutral.700</span></td>
+          <td><span class="mono">#44443F</span></td>
+          <td style="color:var(--text-secondary)">Secondary headings</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#5C5C56;"></div></td>
+          <td><span class="col-token">color.neutral.600</span></td>
+          <td><span class="mono">#5C5C56</span></td>
+          <td style="color:var(--text-secondary)">Secondary text, labels</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#75756F;"></div></td>
+          <td><span class="col-token">color.neutral.500</span></td>
+          <td><span class="mono">#75756F</span></td>
+          <td style="color:var(--text-secondary)">Placeholder, hint text</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#909089;"></div></td>
+          <td><span class="col-token">color.neutral.400</span></td>
+          <td><span class="mono">#909089</span></td>
+          <td style="color:var(--text-secondary)">Disabled text</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#ABABAA;"></div></td>
+          <td><span class="col-token">color.neutral.300</span></td>
+          <td><span class="mono">#ABABAA</span></td>
+          <td style="color:var(--text-secondary)">Muted icons</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#C6C6C4;"></div></td>
+          <td><span class="col-token">color.neutral.200</span></td>
+          <td><span class="mono">#C6C6C4</span></td>
+          <td style="color:var(--text-secondary)">Borders, dividers</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#E0E0DE;"></div></td>
+          <td><span class="col-token">color.neutral.100</span></td>
+          <td><span class="mono">#E0E0DE</span></td>
+          <td style="color:var(--text-secondary)">Light borders, inputs</td>
+        </tr>
+        <tr>
+          <td><div class="swatch" style="background:#F5F5F4; border:1px solid #E0E0DE;"></div></td>
+          <td><span class="col-token">color.neutral.50</span></td>
+          <td><span class="mono">#F5F5F4</span></td>
+          <td style="color:var(--text-secondary)">Page background, subtle fills</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Semantic Colors -->
+  <div style="margin-top:28px;">
+    <div class="color-band-label">Semantic Colors</div>
+    <div class="semantic-row">
+      <div class="semantic-card" style="background:#EBF5EA; border-color:#B2DAB0;">
+        <div class="s-name" style="color:#3D7A34;">Success</div>
+        <div class="s-hex" style="color:#2A5E24;">#3D7A34</div>
+        <div class="s-token" style="color:#3D7A34;">color.semantic.success</div>
+      </div>
+      <div class="semantic-card" style="background:#FEF3E2; border-color:#F5CC83;">
+        <div class="s-name" style="color:#B5710E;">Warning</div>
+        <div class="s-hex" style="color:#7A4C08;">#B5710E</div>
+        <div class="s-token" style="color:#B5710E;">color.semantic.warning</div>
+      </div>
+      <div class="semantic-card" style="background:#FDECEA; border-color:#F4B4B0;">
+        <div class="s-name" style="color:#BE3830;">Error</div>
+        <div class="s-hex" style="color:#8A2520;">#BE3830</div>
+        <div class="s-token" style="color:#BE3830;">color.semantic.error</div>
+      </div>
+    </div>
+    <table class="token-table">
+      <thead>
+        <tr>
+          <th>State</th>
+          <th>Foreground Token</th>
+          <th>Foreground Hex</th>
+          <th>Background Token</th>
+          <th>Background Hex</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag" style="background:#EBF5EA; color:#2A5E24;">Success</span></td>
+          <td><span class="col-token">color.semantic.success.fg</span></td>
+          <td><span class="mono">#3D7A34</span></td>
+          <td><span class="col-token">color.semantic.success.bg</span></td>
+          <td><span class="mono">#EBF5EA</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#FEF3E2; color:#7A4C08;">Warning</span></td>
+          <td><span class="col-token">color.semantic.warning.fg</span></td>
+          <td><span class="mono">#B5710E</span></td>
+          <td><span class="col-token">color.semantic.warning.bg</span></td>
+          <td><span class="mono">#FEF3E2</span></td>
+        </tr>
+        <tr>
+          <td><span class="tag" style="background:#FDECEA; color:#8A2520;">Error</span></td>
+          <td><span class="col-token">color.semantic.error.fg</span></td>
+          <td><span class="mono">#BE3830</span></td>
+          <td><span class="col-token">color.semantic.error.bg</span></td>
+          <td><span class="mono">#FDECEA</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- SECTION 2: TYPE SCALE -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <h2>Type Scale</h2>
+  </div>
+
+  <table class="token-table">
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>Preview</th>
+        <th>Font Family</th>
+        <th>Size</th>
+        <th>Weight</th>
+        <th>Line Height</th>
+        <th>Token</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="tag">H1</span></td>
+        <td class="type-preview-cell"><div class="preview-h1">Heading One</div></td>
+        <td style="color:var(--text-secondary);">Apple Garamond</td>
+        <td><span class="mono">40px / 2.5rem</span></td>
+        <td><span class="mono">400</span></td>
+        <td><span class="mono">1.2</span></td>
+        <td><span class="col-token">type.h1</span></td>
+      </tr>
+      <tr>
+        <td><span class="tag">H2</span></td>
+        <td class="type-preview-cell"><div class="preview-h2">Heading Two</div></td>
+        <td style="color:var(--text-secondary);">Apple Garamond</td>
+        <td><span class="mono">28px / 1.75rem</span></td>
+        <td><span class="mono">400</span></td>
+        <td><span class="mono">1.3</span></td>
+        <td><span class="col-token">type.h2</span></td>
+      </tr>
+      <tr>
+        <td><span class="tag">Body</span></td>
+        <td class="type-preview-cell"><div class="preview-body">Body text reads here.</div></td>
+        <td style="color:var(--text-secondary);">Helvetica Neue</td>
+        <td><span class="mono">16px / 1rem</span></td>
+        <td><span class="mono">400</span></td>
+        <td><span class="mono">1.6</span></td>
+        <td><span class="col-token">type.body</span></td>
+      </tr>
+      <tr>
+        <td><span class="tag">Caption</span></td>
+        <td class="type-preview-cell"><div class="preview-caption">Caption — labels, metadata, helper text</div></td>
+        <td style="color:var(--text-secondary);">Helvetica Neue</td>
+        <td><span class="mono">12px / 0.75rem</span></td>
+        <td><span class="mono">400</span></td>
+        <td><span class="mono">1.5</span></td>
+        <td><span class="col-token">type.caption</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:16px; padding:12px 14px; background:var(--primary-bg); border-radius:6px; border-left:3px solid var(--primary);">
+    <p style="font-size:12px; color:var(--primary-dark); line-height:1.6;">
+      <strong>Pairing note:</strong> Apple Garamond brings editorial warmth to headings. Helvetica Neue provides clean legibility for body copy and UI text. Use H1 and H2 sparingly — one H1 per screen. Body weight stays at 400; use color contrast (neutral.600) rather than bold for emphasis within prose.
+    </p>
+  </div>
+</div>
+
+
+<!-- SECTION 3: SPACING -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <h2>Spacing Scale — 8px Grid</h2>
+  </div>
+
+  <table class="token-table">
+    <thead>
+      <tr>
+        <th>Token</th>
+        <th>Alias</th>
+        <th>Value</th>
+        <th>Grid Units</th>
+        <th>Visual</th>
+        <th>Typical Use</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="col-token">space.1</span></td>
+        <td style="color:var(--text-muted);">—</td>
+        <td><span class="mono">4px</span></td>
+        <td style="color:var(--text-muted);">0.5×</td>
+        <td><div class="spacing-bar" style="width:4px;"></div></td>
+        <td style="color:var(--text-secondary);">Icon padding, hairline gaps</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">space.2</span></td>
+        <td style="color:var(--text-muted);">xs</td>
+        <td><span class="mono">8px</span></td>
+        <td style="color:var(--text-muted);">1×</td>
+        <td><div class="spacing-bar" style="width:8px;"></div></td>
+        <td style="color:var(--text-secondary);">Tag gaps, tight inline</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">space.3</span></td>
+        <td style="color:var(--text-muted);">sm</td>
+        <td><span class="mono">12px</span></td>
+        <td style="color:var(--text-muted);">1.5×</td>
+        <td><div class="spacing-bar" style="width:12px;"></div></td>
+        <td style="color:var(--text-secondary);">List item gaps, caption spacing</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">space.4</span></td>
+        <td style="color:var(--text-muted);">md</td>
+        <td><span class="mono">16px</span></td>
+        <td style="color:var(--text-muted);">2×</td>
+        <td><div class="spacing-bar" style="width:16px;"></div></td>
+        <td style="color:var(--text-secondary);">Component internal padding</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">space.6</span></td>
+        <td style="color:var(--text-muted);">lg</td>
+        <td><span class="mono">24px</span></td>
+        <td style="color:var(--text-muted);">3×</td>
+        <td><div class="spacing-bar" style="width:24px;"></div></td>
+        <td style="color:var(--text-secondary);">Section padding, card gutters</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">space.8</span></td>
+        <td style="color:var(--text-muted);">xl</td>
+        <td><span class="mono">32px</span></td>
+        <td style="color:var(--text-muted);">4×</td>
+        <td><div class="spacing-bar" style="width:32px;"></div></td>
+        <td style="color:var(--text-secondary);">Between components, nav height</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">space.12</span></td>
+        <td style="color:var(--text-muted);">2xl</td>
+        <td><span class="mono">48px</span></td>
+        <td style="color:var(--text-muted);">6×</td>
+        <td><div class="spacing-bar" style="width:48px;"></div></td>
+        <td style="color:var(--text-secondary);">Section breaks, hero padding</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">space.16</span></td>
+        <td style="color:var(--text-muted);">3xl</td>
+        <td><span class="mono">64px</span></td>
+        <td style="color:var(--text-muted);">8×</td>
+        <td><div class="spacing-bar" style="width:64px;"></div></td>
+        <td style="color:var(--text-secondary);">Page-level separation</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- SECTION 4: BORDER RADIUS -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <h2>Corner Radius</h2>
+  </div>
+
+  <table class="token-table">
+    <thead>
+      <tr>
+        <th>Token</th>
+        <th>Size</th>
+        <th>Value</th>
+        <th>Visual</th>
+        <th>Usage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="col-token">radius.none</span></td>
+        <td>None</td>
+        <td><span class="mono">0px</span></td>
+        <td><div class="radius-demo" style="border-radius:0;"></div></td>
+        <td style="color:var(--text-secondary);">Dividers, full-bleed images, tables</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">radius.sm</span></td>
+        <td><strong>Small</strong></td>
+        <td><span class="mono">4px</span></td>
+        <td><div class="radius-demo" style="border-radius:4px;"></div></td>
+        <td style="color:var(--text-secondary);">Tags, badges, chips, tooltips</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">radius.md</span></td>
+        <td><strong>Medium</strong></td>
+        <td><span class="mono">8px</span></td>
+        <td><div class="radius-demo" style="border-radius:8px;"></div></td>
+        <td style="color:var(--text-secondary);">Buttons, inputs, dropdowns, menus</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">radius.lg</span></td>
+        <td><strong>Large</strong></td>
+        <td><span class="mono">16px</span></td>
+        <td><div class="radius-demo" style="border-radius:16px;"></div></td>
+        <td style="color:var(--text-secondary);">Cards, modals, bottom sheets, panels</td>
+      </tr>
+      <tr>
+        <td><span class="col-token">radius.full</span></td>
+        <td>Full / Pill</td>
+        <td><span class="mono">9999px</span></td>
+        <td><div class="radius-demo" style="border-radius:9999px; width:64px; height:28px;"></div></td>
+        <td style="color:var(--text-secondary);">Pill buttons, avatar bubbles, toggles</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <span><span class="primary-dot"></span>Design Token Manifest · v1.0</span>
+  <span>Primary <code>#697F3E</code> · Apple Garamond + Helvetica Neue · 8px Grid</span>
+</div>
+
+</body>
+</html>

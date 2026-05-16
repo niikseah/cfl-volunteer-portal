@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Core Component Specifications</title>
+<style>
+  :root {
+    --primary:       #697F3E;
+    --primary-dark:  #4E6029;
+    --primary-light: #8FA558;
+    --primary-bg:    #EDF2E4;
+    --primary-200:   #C9D8A6;
+
+    --neutral-900: #1A1A17;
+    --neutral-800: #2E2E2B;
+    --neutral-700: #44443F;
+    --neutral-600: #5C5C56;
+    --neutral-500: #75756F;
+    --neutral-400: #909089;
+    --neutral-300: #ABABAA;
+    --neutral-200: #C6C6C4;
+    --neutral-100: #E0E0DE;
+    --neutral-50:  #F5F5F4;
+
+    --success-fg: #3D7A34;
+    --success-bg: #EBF5EA;
+    --warning-fg: #B5710E;
+    --warning-bg: #FEF3E2;
+    --error-fg:   #BE3830;
+    --error-bg:   #FDECEA;
+
+    --font-serif: 'Apple Garamond', Garamond, Georgia, serif;
+    --font-sans:  'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+    --bg:       #FAFAF9;
+    --surface:  #FFFFFF;
+    --border:   #E4E4E2;
+    --text-1:   #1A1A17;
+    --text-2:   #5C5C56;
+    --text-3:   #909089;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text-1);
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 48px 32px;
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  /* ─── Header ─── */
+  .doc-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 48px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .doc-header h1 {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+  .doc-header p { font-size: 13px; color: var(--text-2); }
+
+  /* ─── Component Section ─── */
+  .component-section { margin-bottom: 64px; }
+  .component-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .component-number {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .component-header h2 {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  /* ─── Two-col layout ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 32px;
+    align-items: start;
+    margin-bottom: 28px;
+  }
+
+  /* ─── Preview Box ─── */
+  .preview-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .preview-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 8px;
+  }
+  .preview-group { display: flex; flex-direction: column; }
+
+  /* ─── Button Demos ─── */
+  .btn-demo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: default;
+    letter-spacing: .01em;
+    width: 180px;
+  }
+  .btn-default  { background: var(--primary);      color: #fff; }
+  .btn-hover    { background: var(--primary-dark);  color: #fff; }
+  .btn-disabled { background: var(--neutral-200);   color: var(--neutral-400); cursor: not-allowed; }
+
+  /* ─── Input Demos ─── */
+  .input-demo-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .input-demo-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-700);
+    letter-spacing: .01em;
+  }
+  .input-demo {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 400;
+    padding: 10px 16px;
+    border: 1px solid var(--neutral-200);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--neutral-400);
+    outline: none;
+    width: 100%;
+    appearance: none;
+  }
+  .input-demo.focus-state {
+    border: 1.5px solid var(--primary);
+    color: var(--neutral-900);
+  }
+  .input-demo.error-state {
+    border: 1.5px solid var(--error-fg);
+    background: var(--error-bg);
+  }
+
+  /* ─── Card Demo ─── */
+  .card-demo {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--neutral-100);
+    box-shadow: 0 1px 4px rgba(26,26,23,.06), 0 4px 12px rgba(26,26,23,.04);
+    padding: 24px;
+    width: 100%;
+  }
+  .card-demo-eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .card-demo-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--neutral-900);
+    margin-bottom: 8px;
+  }
+  .card-demo-body {
+    font-size: 14px;
+    color: var(--neutral-600);
+    line-height: 1.6;
+  }
+
+  /* ─── Summary Grid (small spec cards) ─── */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .spec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .spec-card-key {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+  .spec-card-val {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--text-1);
+    font-weight: 500;
+  }
+  .spec-card-token {
+    font-size: 10px;
+    color: var(--text-3);
+    margin-top: 2px;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ─── Token Table ─── */
+  .token-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .token-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    padding: 0 12px 10px 0;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .token-table td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--neutral-50);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .token-table tr:last-child td { border-bottom: none; }
+
+  .t-var   { font-family: 'Courier New', monospace; font-size: 11px; color: var(--primary-dark); font-weight: 500; white-space: nowrap; }
+  .t-val   { font-family: 'Courier New', monospace; font-size: 11px; color: var(--text-2); }
+  .t-use   { color: var(--text-2); font-size: 12px; }
+  .t-avoid { color: var(--error-fg); font-size: 12px; }
+
+  .swatch-inline {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-right: 4px;
+    border: 1px solid rgba(0,0,0,.1);
+  }
+
+  /* ─── State Divider ─── */
+  .states-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 20px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ─── Annotation strip ─── */
+  .annotation {
+    background: var(--primary-bg);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--primary-dark);
+    line-height: 1.6;
+    margin-top: 16px;
+  }
+
+  /* ─── Tag ─── */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .tag-state  { background: #EEF0FF; color: #3A40B5; }
+  .tag-avoid  { background: var(--error-bg); color: var(--error-fg); }
+  .tag-do     { background: var(--success-bg); color: var(--success-fg); }
+
+  /* ─── Spacing annotation ─── */
+  .measure-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 4px;
+  }
+  .measure-line {
+    height: 1px;
+    background: #E24B4A;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .measure-line::before, .measure-line::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    width: 1px; height: 7px;
+    background: #E24B4A;
+  }
+  .measure-line::before { left: 0; }
+  .measure-line::after  { right: 0; }
+
+  /* ─── Footer ─── */
+  .footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  code { font-family: 'Courier New', monospace; font-size: 11px; background: var(--neutral-50); padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════ -->
+<div class="doc-header">
+  <div class="eyebrow">Core Component Specifications</div>
+  <h1>Figma Token Reference — Components</h1>
+  <p>References Design Token Manifest v1.0 &nbsp;·&nbsp; Primary <code>#697F3E</code> &nbsp;·&nbsp; Apple Garamond + Helvetica Neue &nbsp;·&nbsp; 8px Grid &nbsp;·&nbsp; April 2026</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     COMPONENT 01 — PRIMARY BUTTON
+═══════════════════════════════════════════════ -->
+<div class="component-section">
+  <div class="component-header">
+    <span class="component-number">01</span>
+    <h2>Primary Button</h2>
+  </div>
+
+  <div class="two-col">
+    <!-- Visual Preview -->
+    <div>
+      <div class="preview-box">
+        <div>
+          <div class="preview-label">Default</div>
+          <button class="btn-demo btn-default">Label</button>
+          <div class="measure-row">
+            <div class="measure-line" style="width:24px;"></div>
+            <span>24px H padding</span>
+            <div class="measure-line" style="width:12px;"></div>
+            <span>12px V padding</span>
+          </div>
+        </div>
+        <div>
+          <div class="preview-label">Hover</div>
+          <button class="btn-demo btn-hover">Label</button>
+        </div>
+        <div>
+          <div class="preview-label">Disabled</div>
+          <button class="btn-demo btn-disabled" disabled>Label</button>
+        </div>
+      </div>
+
+      <div class="annotation">
+        <strong>Figma setup:</strong> Create an Auto Layout frame. Set padding to 12 (top/bottom) × 24 (left/right). Apply Fill → <code>color/primary/500</code>. Set corner radius variable <code>radius/md</code>. Add a text layer with style <code>type/button-label</code>. Use Component Properties to expose a <em>State</em> variant (Default / Hover / Disabled).
+      </div>
+    </div>
+
+    <!-- Spec summary grid -->
+    <div>
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-card-key">Fill</div>
+          <div class="spec-card-val"><span class="swatch-inline" style="background:#697F3E;"></span>#697F3E</div>
+          <div class="spec-card-token">color/primary/500</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Label Color</div>
+          <div class="spec-card-val"><span class="swatch-inline" style="background:#FFFFFF; border:1px solid #ccc;"></span>#FFFFFF</div>
+          <div class="spec-card-token">color/base/white</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">H Padding</div>
+          <div class="spec-card-val">24px</div>
+          <div class="spec-card-token">space/6</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">V Padding</div>
+          <div class="spec-card-val">12px</div>
+          <div class="spec-card-token">space/3</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Corner Radius</div>
+          <div class="spec-card-val">8px</div>
+          <div class="spec-card-token">radius/md</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Min Width</div>
+          <div class="spec-card-val">120px</div>
+          <div class="spec-card-token">— fixed</div>
+        </div>
+      </div>
+
+      <div class="states-label">State Token Table</div>
+      <table class="token-table">
+        <thead>
+          <tr>
+            <th>Variable Name</th>
+            <th>Value</th>
+            <th>Use When</th>
+            <th>Avoid When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- LABEL -->
+          <tr>
+            <td><span class="t-var">type/button-label</span></td>
+            <td><span class="t-val">Helvetica Neue, 15px, wt 500, lh 1.2</span></td>
+            <td class="t-use">All primary button labels. Single line. Sentence case always.</td>
+            <td class="t-avoid">Never use Apple Garamond for button labels — serif reads poorly at small interactive sizes.</td>
+          </tr>
+          <!-- DEFAULT BG -->
+          <tr>
+            <td><span class="t-var">color/primary/500</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#697F3E;"></span>#697F3E</span></td>
+            <td class="t-use"><span class="tag tag-state">Default</span> — The resting, uninteracted state. Use for the primary action on any screen.</td>
+            <td class="t-avoid">Never use on more than one button per screen. This is the single highest-emphasis action.</td>
+          </tr>
+          <!-- HOVER BG -->
+          <tr>
+            <td><span class="t-var">color/primary/700</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#4E6029;"></span>#4E6029</span></td>
+            <td class="t-use"><span class="tag tag-state">Hover</span> — Apply on cursor hover or keyboard focus. Darkens fill to signal interactivity.</td>
+            <td class="t-avoid">Do not use as the default fill — too dark for resting state.</td>
+          </tr>
+          <!-- DISABLED BG -->
+          <tr>
+            <td><span class="t-var">color/neutral/200</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#C6C6C4;"></span>#C6C6C4</span></td>
+            <td class="t-use"><span class="tag tag-state">Disabled</span> — Fill for non-interactive state when the action is unavailable.</td>
+            <td class="t-avoid">Do not use as a border or text color in enabled states — too light.</td>
+          </tr>
+          <!-- DISABLED LABEL -->
+          <tr>
+            <td><span class="t-var">color/neutral/400</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#909089;"></span>#909089</span></td>
+            <td class="t-use"><span class="tag tag-state">Disabled</span> — Label color only. Meets WCAG requirement to visually indicate disabled (not full contrast).</td>
+            <td class="t-avoid">Never use this for enabled-state text — fails contrast minimums for interactive labels.</td>
+          </tr>
+          <!-- CORNER RADIUS -->
+          <tr>
+            <td><span class="t-var">radius/md</span></td>
+            <td><span class="t-val">8px</span></td>
+            <td class="t-use">All button states — default, hover, and disabled share the same radius. Apply to all four corners uniformly.</td>
+            <td class="t-avoid">Do not mix with <code>radius/lg</code> (16px) — that is reserved for cards and modals.</td>
+          </tr>
+          <!-- PADDING -->
+          <tr>
+            <td><span class="t-var">space/6 · space/3</span></td>
+            <td><span class="t-val">24px · 12px</span></td>
+            <td class="t-use">Left/Right · Top/Bottom padding respectively. Maintains the 2:1 H:V ratio that gives buttons their natural pill-like proportion.</td>
+            <td class="t-avoid">Do not reduce V padding below <code>space/2</code> (8px) — minimum 44px touch target is lost.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     COMPONENT 02 — TEXT INPUT
+═══════════════════════════════════════════════ -->
+<div class="component-section">
+  <div class="component-header">
+    <span class="component-number">02</span>
+    <h2>Text Input</h2>
+  </div>
+
+  <div class="two-col">
+    <!-- Visual Preview -->
+    <div>
+      <div class="preview-box">
+        <div>
+          <div class="preview-label">Placeholder (empty)</div>
+          <div class="input-demo-wrap">
+            <div class="input-demo-label">Label</div>
+            <div style="height:4px;"></div>
+            <input class="input-demo" placeholder="Placeholder text…" readonly />
+          </div>
+          <div class="measure-row" style="margin-top:8px;">
+            <div class="measure-line" style="width:16px;"></div>
+            <span>16px H pad</span>
+            <div class="measure-line" style="width:10px;"></div>
+            <span>10px V pad</span>
+            <div class="measure-line" style="width:4px;"></div>
+            <span style="color:#E24B4A; font-weight:500;">4px label gap</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="preview-label">Focus / Active</div>
+          <div class="input-demo-wrap">
+            <div class="input-demo-label">Label</div>
+            <div style="height:4px;"></div>
+            <input class="input-demo focus-state" value="User is typing…" readonly />
+          </div>
+        </div>
+
+        <div>
+          <div class="preview-label">Error State</div>
+          <div class="input-demo-wrap">
+            <div class="input-demo-label" style="color:#BE3830;">Label</div>
+            <div style="height:4px;"></div>
+            <input class="input-demo error-state" value="Invalid entry" readonly />
+            <div style="font-size:11px; color:#BE3830; margin-top:4px;">This field is required.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="annotation">
+        <strong>Figma setup:</strong> Create an Auto Layout frame (vertical, gap 4px) with a Text layer on top (label) and an Input frame below. The Input frame uses Auto Layout with 10px V × 16px H padding. Apply Stroke → <code>color/neutral/200</code>, 1px, inside. Use Variant Properties: <em>State</em> (Placeholder / Focus / Error / Disabled). Swap stroke color and border weight per state using variables.
+      </div>
+    </div>
+
+    <!-- Spec summary + table -->
+    <div>
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-card-key">Border (resting)</div>
+          <div class="spec-card-val">1px solid</div>
+          <div class="spec-card-token">color/neutral/200</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Border (focus)</div>
+          <div class="spec-card-val">1.5px solid</div>
+          <div class="spec-card-token">color/primary/500</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Border (error)</div>
+          <div class="spec-card-val">1.5px solid</div>
+          <div class="spec-card-token">color/semantic/error/fg</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Fill</div>
+          <div class="spec-card-val">#FFFFFF</div>
+          <div class="spec-card-token">color/base/white</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">H Padding</div>
+          <div class="spec-card-val">16px</div>
+          <div class="spec-card-token">space/4</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">V Padding</div>
+          <div class="spec-card-val">10px</div>
+          <div class="spec-card-token">space/2 + 2px</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Label → Input Gap</div>
+          <div class="spec-card-val">4px</div>
+          <div class="spec-card-token">space/1</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Corner Radius</div>
+          <div class="spec-card-val">8px</div>
+          <div class="spec-card-token">radius/md</div>
+        </div>
+      </div>
+
+      <div class="states-label">State Token Table</div>
+      <table class="token-table">
+        <thead>
+          <tr>
+            <th>Variable Name</th>
+            <th>Value</th>
+            <th>Use When</th>
+            <th>Avoid When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- LABEL TYPE -->
+          <tr>
+            <td><span class="t-var">type/label</span></td>
+            <td><span class="t-val">Helvetica Neue, 12px, wt 500, lh 1.4</span></td>
+            <td class="t-use">All field labels positioned above the input. Weight 500 distinguishes it from body text without feeling heavy.</td>
+            <td class="t-avoid">Do not use Apple Garamond for labels — serif type misreads as decorative, not instructional.</td>
+          </tr>
+          <!-- LABEL COLOR -->
+          <tr>
+            <td><span class="t-var">color/neutral/700</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#44443F;"></span>#44443F</span></td>
+            <td class="t-use">Label text color in Default and Focus states. Dark enough for legibility, lighter than body text to create hierarchy.</td>
+            <td class="t-avoid">Don't use on placeholder text — label and placeholder would be visually identical. Placeholder should use <code>color/neutral/400</code>.</td>
+          </tr>
+          <!-- LABEL GAP -->
+          <tr>
+            <td><span class="t-var">space/1</span></td>
+            <td><span class="t-val">4px</span></td>
+            <td class="t-use">Gap between the Label text and the top edge of the Input field. Tight enough to visually pair them, separate enough to read distinctly.</td>
+            <td class="t-avoid">Do not increase to <code>space/2</code> (8px) — the label will appear disconnected from its field in dense forms.</td>
+          </tr>
+          <!-- PLACEHOLDER TYPE -->
+          <tr>
+            <td><span class="t-var">type/body</span></td>
+            <td><span class="t-val">Helvetica Neue, 16px, wt 400, lh 1.6</span></td>
+            <td class="t-use">Placeholder and user-entered text. Consistent size ensures no layout shift when the user types.</td>
+            <td class="t-avoid">Don't scale up for emphasis — the input field is functional, not editorial.</td>
+          </tr>
+          <!-- PLACEHOLDER COLOR -->
+          <tr>
+            <td><span class="t-var">color/neutral/400</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#909089;"></span>#909089</span></td>
+            <td class="t-use">Placeholder text color only — the hint text shown before input.</td>
+            <td class="t-avoid">Never use for user-entered text — fails contrast. Entered text must use <code>color/neutral/900</code> (#1A1A17).</td>
+          </tr>
+          <!-- RESTING BORDER -->
+          <tr>
+            <td><span class="t-var">color/neutral/200</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#C6C6C4;"></span>#C6C6C4</span></td>
+            <td class="t-use"><span class="tag tag-state">Default</span> — Border color in the resting (unfocused, no-error) state. Subtle but present.</td>
+            <td class="t-avoid">Do not use in Focus state — too light. The border must visually strengthen on interaction.</td>
+          </tr>
+          <!-- FOCUS BORDER -->
+          <tr>
+            <td><span class="t-var">color/primary/500</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#697F3E;"></span>#697F3E</span></td>
+            <td class="t-use"><span class="tag tag-state">Focus</span> — Border color when the field is active/focused. 1.5px weight (vs 1px resting) reinforces the state change visually.</td>
+            <td class="t-avoid">Do not use for error state — conflates brand confirmation with a validation failure.</td>
+          </tr>
+          <!-- ERROR BORDER -->
+          <tr>
+            <td><span class="t-var">color/semantic/error/fg</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#BE3830;"></span>#BE3830</span></td>
+            <td class="t-use"><span class="tag tag-state">Error</span> — Border and label color when validation fails. Always pair with an error message text below the field.</td>
+            <td class="t-avoid">Do not apply only to the border without the label color and helper text change — partial error styling is ambiguous.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     COMPONENT 03 — CARD CONTAINER
+═══════════════════════════════════════════════ -->
+<div class="component-section">
+  <div class="component-header">
+    <span class="component-number">03</span>
+    <h2>Card Container</h2>
+  </div>
+
+  <div class="two-col">
+    <!-- Visual Preview -->
+    <div>
+      <div class="preview-box">
+        <div>
+          <div class="preview-label">Default Elevation</div>
+          <div class="card-demo">
+            <div class="card-demo-eyebrow">Category</div>
+            <div class="card-demo-title">Card Title in Garamond</div>
+            <div class="card-demo-body">Body copy describing this content. Helvetica Neue, 14px, neutral/600.</div>
+          </div>
+          <div class="measure-row" style="margin-top:8px;">
+            <div class="measure-line" style="width:24px;"></div>
+            <span>24px internal padding (all sides)</span>
+          </div>
+        </div>
+        <div>
+          <div class="preview-label">Hover / Interactive Card</div>
+          <div class="card-demo" style="box-shadow: 0 4px 12px rgba(26,26,23,.10), 0 8px 24px rgba(26,26,23,.06); transform: translateY(-1px);">
+            <div class="card-demo-eyebrow">Category</div>
+            <div class="card-demo-title">Elevated on hover</div>
+            <div class="card-demo-body">Shadow deepens and card lifts slightly when interactive.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="annotation">
+        <strong>Figma setup:</strong> Create an Auto Layout frame with 24px padding on all sides (<code>space/6</code>). Set Fill → <code>color/base/white</code>. Apply Stroke → <code>color/neutral/100</code>, 1px inside. Set Corner Radius → <code>radius/lg</code> (16px). Add Drop Shadow effect (see shadow tokens below) via Effects panel. For interactive cards, add a Hover variant with the elevated shadow values.
+      </div>
+    </div>
+
+    <!-- Spec summary + table -->
+    <div>
+      <div class="spec-grid">
+        <div class="spec-card">
+          <div class="spec-card-key">Background</div>
+          <div class="spec-card-val">#FFFFFF</div>
+          <div class="spec-card-token">color/base/white</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Border</div>
+          <div class="spec-card-val">1px solid</div>
+          <div class="spec-card-token">color/neutral/100</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Corner Radius</div>
+          <div class="spec-card-val">16px</div>
+          <div class="spec-card-token">radius/lg</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Padding</div>
+          <div class="spec-card-val">24px all sides</div>
+          <div class="spec-card-token">space/6</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Shadow Layer 1</div>
+          <div class="spec-card-val">y:1 blur:4 op:6%</div>
+          <div class="spec-card-token">shadow/card/base</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-card-key">Shadow Layer 2</div>
+          <div class="spec-card-val">y:4 blur:12 op:4%</div>
+          <div class="spec-card-token">shadow/card/ambient</div>
+        </div>
+      </div>
+
+      <div class="states-label">State Token Table</div>
+      <table class="token-table">
+        <thead>
+          <tr>
+            <th>Variable Name</th>
+            <th>Value</th>
+            <th>Use When</th>
+            <th>Avoid When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- BACKGROUND -->
+          <tr>
+            <td><span class="t-var">color/base/white</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#FFF; border:1px solid #ccc;"></span>#FFFFFF</span></td>
+            <td class="t-use">Card background in all states. White lifts the card off the neutral page background (<code>#F5F5F4</code>), creating a sense of elevation without a heavy shadow.</td>
+            <td class="t-avoid">Do not use <code>color/neutral/50</code> (#F5F5F4) as a card fill — it blends into the page background and removes the elevation hierarchy.</td>
+          </tr>
+          <!-- BORDER -->
+          <tr>
+            <td><span class="t-var">color/neutral/100</span></td>
+            <td><span class="t-val"><span class="swatch-inline" style="background:#E0E0DE;"></span>#E0E0DE</span></td>
+            <td class="t-use">Card border in the default state. Pairs with the soft shadow to define the card edge precisely without looking harsh.</td>
+            <td class="t-avoid">Do not remove the border and rely on shadow alone — on bright monitors or high-ambient-light environments, cards lose their edge and float uncontrolled.</td>
+          </tr>
+          <!-- CORNER RADIUS -->
+          <tr>
+            <td><span class="t-var">radius/lg</span></td>
+            <td><span class="t-val">16px</span></td>
+            <td class="t-use">Cards, modals, bottom sheets, and any large surface container. The larger radius signals a container holding content (vs a control).</td>
+            <td class="t-avoid">Do not use <code>radius/md</code> (8px) — that radius belongs to buttons and inputs. Mixing them erodes the visual language that separates containers from controls.</td>
+          </tr>
+          <!-- PADDING -->
+          <tr>
+            <td><span class="t-var">space/6</span></td>
+            <td><span class="t-val">24px</span></td>
+            <td class="t-use">Internal padding applied equally to all four sides. Provides breathing room for all child content types — text, images, actions.</td>
+            <td class="t-avoid">Do not set asymmetric padding (e.g. 24 top / 16 sides) unless the card has a bleed image at top — inconsistency is visible and breaks component reuse.</td>
+          </tr>
+          <!-- SHADOW BASE -->
+          <tr>
+            <td><span class="t-var">shadow/card/base</span></td>
+            <td><span class="t-val">x:0 y:1 blur:4 spread:0<br>rgba(26,26,23, 0.06)</span></td>
+            <td class="t-use">First shadow layer — provides a tight, contact-level shadow that grounds the card to the surface beneath it.</td>
+            <td class="t-avoid">Do not use alone without the ambient layer — a single tight shadow reads as a border artifact, not true elevation.</td>
+          </tr>
+          <!-- SHADOW AMBIENT -->
+          <tr>
+            <td><span class="t-var">shadow/card/ambient</span></td>
+            <td><span class="t-val">x:0 y:4 blur:12 spread:0<br>rgba(26,26,23, 0.04)</span></td>
+            <td class="t-use">Second shadow layer — a wider, softer ambient shadow that gives the card its sense of float. Always applied together with the base layer.</td>
+            <td class="t-avoid">Do not increase opacity above 8% — at higher values the card looks heavy and anachronistic (skeuomorphic). Keep shadows as invisible scaffolding, not features.</td>
+          </tr>
+          <!-- HOVER SHADOW -->
+          <tr>
+            <td><span class="t-var">shadow/card/hover</span></td>
+            <td><span class="t-val">x:0 y:8 blur:24 spread:0<br>rgba(26,26,23, 0.10) +<br>base layer</span></td>
+            <td class="t-use"><span class="tag tag-state">Hover</span> — For interactive / clickable cards only. The deepened shadow + subtle translateY(-1px) transform communicates that the card is pressable.</td>
+            <td class="t-avoid">Do not add hover elevation to static, non-clickable cards — it creates a false affordance and confuses users about interactivity.</td>
+          </tr>
+          <!-- TITLE TYPE -->
+          <tr>
+            <td><span class="t-var">type/h2</span></td>
+            <td><span class="t-val">Apple Garamond, 28px, wt 400, lh 1.3</span></td>
+            <td class="t-use">Card title when the card is a standalone editorial unit (article card, feature card). Garamond adds warmth and hierarchy.</td>
+            <td class="t-avoid">Do not use for UI-dense data cards (e.g. stats widgets, table-row cards) — use <code>type/body</code> with weight 500 instead to stay utilitarian.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════ -->
+<div class="footer">
+  <span>Core Component Specifications · v1.0 · Refs Design Token Manifest v1.0</span>
+  <span>Primary <code>#697F3E</code> · Apple Garamond + Helvetica Neue · 8px Grid</span>
+</div>
+
+</body>
+</html>

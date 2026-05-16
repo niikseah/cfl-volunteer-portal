@@ -1,0 +1,185 @@
+{
+  "color": {
+    "primary": {
+      "50":  { "value": "#EDF2E4", "type": "color", "description": "Tinted backgrounds, active row highlight" },
+      "200": { "value": "#C9D8A6", "type": "color", "description": "Hover state fills on light surfaces" },
+      "500": { "value": "#697F3E", "type": "color", "description": "Brand primary — buttons, links, active indicators" },
+      "700": { "value": "#4E6029", "type": "color", "description": "Pressed / hover state for primary fill" },
+      "900": { "value": "#2E3A17", "type": "color", "description": "Text on primary/50 backgrounds" }
+    },
+    "neutral": {
+      "50":  { "value": "#F5F5F4", "type": "color", "description": "Page background" },
+      "100": { "value": "#E0E0DE", "type": "color", "description": "Card borders, light separators" },
+      "200": { "value": "#C6C6C4", "type": "color", "description": "Resting input borders, disabled fills" },
+      "300": { "value": "#ABABAA", "type": "color", "description": "Muted icons, decorative dividers" },
+      "400": { "value": "#909089", "type": "color", "description": "Placeholder text, disabled labels" },
+      "500": { "value": "#75756F", "type": "color", "description": "Hint text, inactive nav" },
+      "600": { "value": "#5C5C56", "type": "color", "description": "Secondary body, subtext, metadata" },
+      "700": { "value": "#44443F", "type": "color", "description": "Field labels, secondary headings" },
+      "800": { "value": "#2E2E2B", "type": "color", "description": "High-emphasis labels on light bg" },
+      "900": { "value": "#1A1A17", "type": "color", "description": "Headings, primary body text" }
+    },
+    "semantic": {
+      "success": {
+        "fg": { "value": "#3D7A34", "type": "color", "description": "Success text, checkmark icons" },
+        "bg": { "value": "#EBF5EA", "type": "color", "description": "Success message backgrounds, toasts" }
+      },
+      "warning": {
+        "fg": { "value": "#B5710E", "type": "color", "description": "Warning text, alert icons" },
+        "bg": { "value": "#FEF3E2", "type": "color", "description": "Warning banners, notice boxes" }
+      },
+      "error": {
+        "fg": { "value": "#BE3830", "type": "color", "description": "Error text, destructive labels" },
+        "bg": { "value": "#FDECEA", "type": "color", "description": "Error field backgrounds, inline alerts" }
+      }
+    },
+    "base": {
+      "white": { "value": "#FFFFFF", "type": "color", "description": "Card fills, input fills, modal backgrounds" },
+      "black": { "value": "#000000", "type": "color", "description": "Rarely used — prefer neutral/900" }
+    }
+  },
+
+  "type": {
+    "h1": {
+      "value": {
+        "fontFamily": "Apple Garamond",
+        "fontWeight": "400",
+        "fontSize": "40",
+        "lineHeight": "1.2",
+        "letterSpacing": "0"
+      },
+      "type": "typography",
+      "description": "Page-level hero headings, one per screen"
+    },
+    "h2": {
+      "value": {
+        "fontFamily": "Apple Garamond",
+        "fontWeight": "400",
+        "fontSize": "28",
+        "lineHeight": "1.3",
+        "letterSpacing": "0"
+      },
+      "type": "typography",
+      "description": "Section titles, modal headings"
+    },
+    "body": {
+      "value": {
+        "fontFamily": "Helvetica Neue",
+        "fontWeight": "400",
+        "fontSize": "16",
+        "lineHeight": "1.6",
+        "letterSpacing": "0"
+      },
+      "type": "typography",
+      "description": "All paragraph copy, input values"
+    },
+    "button-label": {
+      "value": {
+        "fontFamily": "Helvetica Neue",
+        "fontWeight": "500",
+        "fontSize": "15",
+        "lineHeight": "1.2",
+        "letterSpacing": "0.01em"
+      },
+      "type": "typography",
+      "description": "Button labels only"
+    },
+    "label": {
+      "value": {
+        "fontFamily": "Helvetica Neue",
+        "fontWeight": "500",
+        "fontSize": "12",
+        "lineHeight": "1.4",
+        "letterSpacing": "0.01em"
+      },
+      "type": "typography",
+      "description": "Form field labels, column headers"
+    },
+    "caption": {
+      "value": {
+        "fontFamily": "Helvetica Neue",
+        "fontWeight": "400",
+        "fontSize": "12",
+        "lineHeight": "1.5",
+        "letterSpacing": "0"
+      },
+      "type": "typography",
+      "description": "Helper text, timestamps, metadata"
+    }
+  },
+
+  "space": {
+    "1":  { "value": "4",  "type": "spacing", "description": "Icon-to-text gap, label-to-input gap" },
+    "2":  { "value": "8",  "type": "spacing", "description": "Tag gaps, tight inline row gaps" },
+    "3":  { "value": "12", "type": "spacing", "description": "Button vertical padding, list item gap" },
+    "4":  { "value": "16", "type": "spacing", "description": "Input H padding, component internal" },
+    "6":  { "value": "24", "type": "spacing", "description": "Card padding, button H padding, section sub-gap" },
+    "8":  { "value": "32", "type": "spacing", "description": "Between components in a layout, nav bar height" },
+    "12": { "value": "48", "type": "spacing", "description": "Section breaks, hero vertical padding" },
+    "16": { "value": "64", "type": "spacing", "description": "Page-level separation, large layout breaks" }
+  },
+
+  "radius": {
+    "none": { "value": "0",    "type": "borderRadius", "description": "Dividers, full-bleed images, data tables" },
+    "sm":   { "value": "4",    "type": "borderRadius", "description": "Badges, chips, tags, tooltips, code snippets" },
+    "md":   { "value": "8",    "type": "borderRadius", "description": "Buttons, text inputs, dropdowns, select menus" },
+    "lg":   { "value": "16",   "type": "borderRadius", "description": "Cards, modals, panels, bottom sheets, drawers" },
+    "full": { "value": "9999", "type": "borderRadius", "description": "Pill buttons, avatar circles, toggle tracks" }
+  },
+
+  "shadow": {
+    "card": {
+      "base": {
+        "value": {
+          "x": "0",
+          "y": "1",
+          "blur": "4",
+          "spread": "0",
+          "color": "rgba(26,26,23,0.06)",
+          "type": "dropShadow"
+        },
+        "type": "boxShadow",
+        "description": "Bottom layer of card shadow — always pair with shadow/card/ambient"
+      },
+      "ambient": {
+        "value": {
+          "x": "0",
+          "y": "4",
+          "blur": "12",
+          "spread": "0",
+          "color": "rgba(26,26,23,0.04)",
+          "type": "dropShadow"
+        },
+        "type": "boxShadow",
+        "description": "Top layer of card shadow — always pair with shadow/card/base"
+      },
+      "hover": {
+        "value": [
+          {
+            "x": "0",
+            "y": "8",
+            "blur": "24",
+            "spread": "0",
+            "color": "rgba(26,26,23,0.10)",
+            "type": "dropShadow"
+          },
+          {
+            "x": "0",
+            "y": "1",
+            "blur": "4",
+            "spread": "0",
+            "color": "rgba(26,26,23,0.06)",
+            "type": "dropShadow"
+          }
+        ],
+        "type": "boxShadow",
+        "description": "Interactive card hover state only"
+      }
+    }
+  },
+
+  "$themes": [],
+  "$metadata": {
+    "tokenSetOrder": ["global"]
+  }
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CFL Portal — Mobile screen preview (393px)</title>
+  <style>
+    :root {
+      --bg: #1a1a17;
+      --panel: #f5f5f4;
+      --accent: #697f3e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: linear-gradient(165deg, #2d2d2a 0%, #1a1a17 45%);
+      color: #e8e8e4;
+      padding: 24px 20px 40px;
+    }
+    h1 {
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    .lede {
+      max-width: 52rem;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #b8b8b0;
+      margin: 0 0 20px;
+    }
+    .lede code {
+      background: rgba(255,255,255,0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: flex-start;
+    }
+    .phone {
+      flex-shrink: 0;
+      width: 393px;
+      border-radius: 40px;
+      padding: 12px;
+      background: #111;
+      box-shadow:
+        0 0 0 2px #333,
+        0 24px 48px rgba(0,0,0,0.45);
+    }
+    .phone-notch {
+      height: 6px;
+      width: 100px;
+      margin: 4px auto 10px;
+      background: #2d2d2a;
+      border-radius: 4px;
+    }
+    .phone iframe {
+      display: block;
+      width: 393px;
+      height: min(844px, calc(100vh - 140px));
+      border: none;
+      border-radius: 28px;
+      background: #fff;
+    }
+    aside {
+      flex: 1;
+      min-width: 260px;
+      max-width: 420px;
+      background: var(--panel);
+      color: #1a1a17;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    aside h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+    aside ol { margin: 0; padding-left: 1.2rem; }
+    aside li { margin-bottom: 8px; }
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .actions a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .actions a.secondary {
+      background: #e0e0de;
+      color: #2e2e2b;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mobile screens (live)</h1>
+  <p class="lede">
+    This page embeds your real <code>portal.html</code> in a <strong>393×844</strong> frame.
+    Inside the frame, the browser width is 393px, so your existing
+    <code>@media (max-width: 560px)</code> rules apply automatically — you are not looking at a separate “generated” mock; it is the same app.
+    The dev <strong>Desktop / Mobile</strong> pill is hidden here (<code>?embed=1</code>) so the frame stays clean.
+  </p>
+
+  <div class="grid">
+    <div class="phone" aria-label="Phone preview frame">
+      <div class="phone-notch" aria-hidden="true"></div>
+      <iframe
+        id="portal-frame"
+        title="CFL portal mobile preview"
+        src="portal.html?embed=1"
+      ></iframe>
+    </div>
+
+    <aside>
+      <h2>How to capture each “screen”</h2>
+      <ol>
+        <li>Use the sidebar / bottom tab bar <em>inside the iframe</em> to switch views (Home, Calendar, Events, etc.).</li>
+        <li>From the landing page, log in as usual to reach the portal if your demo starts there.</li>
+        <li>For the dev-toggle layout (grey background + 393 shell), open <code>portal.html</code> full window and use <strong>Mobile</strong> — that path uses <code>body.vp-mobile</code> mirror CSS.</li>
+        <li>Serve this folder over HTTP if the iframe is blank (some browsers block file iframes):
+          <br><code>cd …/cfl && python3 -m http.server 8765</code>
+          then open <code>http://localhost:8765/mobile-screens.html</code>.
+        </li>
+      </ol>
+      <div class="actions">
+        <a href="portal.html" target="_blank" rel="noopener">Open portal (full window)</a>
+        <a class="secondary" href="portal.html?embed=1" target="_blank" rel="noopener">Open portal embed mode</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

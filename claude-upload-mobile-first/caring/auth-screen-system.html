@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth Screen System</title>
+<style>
+  :root {
+    --primary-50: #EDF2E4;
+    --primary-500: #697F3E;
+    --primary-700: #4E6029;
+    --neutral-900: #1A1A17;
+    --neutral-700: #44443F;
+    --neutral-600: #5C5C56;
+    --neutral-400: #909089;
+    --neutral-300: #ABABAA;
+    --neutral-200: #C6C6C4;
+    --neutral-100: #E0E0DE;
+    --neutral-50: #F5F5F4;
+    --white: #FFFFFF;
+    --error-fg: #BE3830;
+    --error-bg: #FDECEA;
+    --success-fg: #3D7A34;
+    --success-bg: #EBF5EA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--neutral-50);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: var(--neutral-900);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .tabs {
+    display: flex; gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--neutral-100);
+  }
+  .tab {
+    padding: 8px 16px; font-size: 13px; font-weight: 500;
+    color: var(--neutral-400); cursor: pointer; border: none;
+    background: none; border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: color 120ms, border-color 120ms;
+    font-family: inherit;
+  }
+  .tab.active { color: var(--primary-500); border-bottom-color: var(--primary-500); }
+  .tab:hover:not(.active) { color: var(--neutral-700); }
+  .screen { display: none; }
+  .screen.active { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .card {
+    background: var(--white); border: 1px solid var(--neutral-100);
+    border-radius: 16px; padding: 24px;
+    box-shadow: 0 1px 4px rgba(26,26,23,0.06), 0 4px 12px rgba(26,26,23,0.04);
+    width: 360px; flex-shrink: 0;
+  }
+  .card-label { font-size: 11px; font-weight: 500; color: var(--neutral-400);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px; }
+  .screen-heading {
+    font-family: Georgia, 'Times New Roman', serif; font-size: 28px; font-weight: 400;
+    color: var(--neutral-900); line-height: 1.3; margin-bottom: 8px;
+  }
+  .screen-sub { font-size: 14px; color: var(--neutral-600); line-height: 1.6; margin-bottom: 24px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 12px; font-weight: 500; color: var(--neutral-700);
+    line-height: 1.4; letter-spacing: 0.01em; }
+  .field-input {
+    background: var(--white); border: 1px solid var(--neutral-200);
+    border-radius: 8px; padding: 10px 16px;
+    font-family: inherit; font-size: 16px; font-weight: 400;
+    color: var(--neutral-900); width: 100%; outline: none;
+    transition: border-color 120ms, border-width 120ms;
+    appearance: none; -webkit-appearance: none;
+  }
+  .field-input::placeholder { color: var(--neutral-400); }
+  .field-input:focus { border-color: var(--primary-500); border-width: 1.5px; }
+  select.field-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23909089' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 36px; cursor: pointer;
+  }
+  .field-helper { font-size: 12px; font-weight: 400; color: var(--neutral-400); line-height: 1.5; }
+  .phone-stack { display: flex; gap: 8px; align-items: flex-start; }
+  .phone-stack .ext { width: 96px; flex-shrink: 0; }
+  .phone-stack .num { flex: 1; }
+  .divider { height: 1px; background: var(--neutral-100); margin: 24px 0; }
+  .form-group { display: flex; flex-direction: column; gap: 16px; }
+  .btn-primary {
+    background: var(--primary-500); color: var(--white); border: none;
+    border-radius: 8px; padding: 12px 24px;
+    font-family: inherit; font-size: 15px; font-weight: 500; letter-spacing: 0.01em;
+    width: 100%; min-height: 44px; cursor: pointer; transition: background 120ms;
+  }
+  .btn-primary:hover { background: var(--primary-700); }
+  .btn-ghost {
+    background: transparent; color: var(--primary-500);
+    border: 1.5px solid var(--neutral-200); border-radius: 8px; padding: 12px 24px;
+    font-family: inherit; font-size: 15px; font-weight: 500;
+    width: 100%; min-height: 44px; cursor: pointer; transition: border-color 120ms, background 120ms;
+  }
+  .btn-ghost:hover { border-color: var(--primary-500); background: var(--primary-50); }
+  .action-stack { display: flex; flex-direction: column; gap: 12px; }
+  .link-row { display: flex; justify-content: flex-end; margin-top: -8px; }
+  .link-row a { font-size: 13px; color: var(--primary-500); text-decoration: none; font-weight: 500; }
+  .link-row a:hover { text-decoration: underline; }
+  .spec-sidebar { flex: 1; min-width: 280px; }
+  .spec-section {
+    background: var(--white); border: 1px solid var(--neutral-100);
+    border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(26,26,23,0.04);
+  }
+  .spec-title { font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--neutral-400); margin-bottom: 12px; }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--neutral-50); gap: 12px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key { color: var(--neutral-600); font-weight: 400; flex-shrink: 0; }
+  .spec-val {
+    color: var(--neutral-900); font-weight: 500; font-size: 11px;
+    font-family: 'Courier New', monospace; background: var(--neutral-50);
+    padding: 2px 6px; border-radius: 4px; text-align: right;
+  }
+  .success-icon {
+    width: 56px; height: 56px; background: var(--success-bg);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab active" data-screen="signup">Sign-up</button>
+  <button class="tab" data-screen="login">Login</button>
+  <button class="tab" data-screen="reset">Reset Password</button>
+  <button class="tab" data-screen="success">Check Email</button>
+</div>
+
+<!-- SIGN UP -->
+<div class="screen active" id="signup">
+  <div class="card">
+    <div class="card-label">Auth · Sign Up</div>
+    <h2 class="screen-heading">Create your account</h2>
+    <p class="screen-sub">Fill in your details to get started.</p>
+    <div class="form-group">
+      <div class="field">
+        <label class="field-label">Full Name</label>
+        <input class="field-input" type="text" placeholder="Jane Appleseed" />
+      </div>
+      <div class="field">
+        <label class="field-label">Email</label>
+        <input class="field-input" type="email" placeholder="jane@example.com" />
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" placeholder="Minimum 8 characters" />
+        <span class="field-helper">Must include a number and a symbol.</span>
+      </div>
+      <div class="divider"></div>
+      <div class="field">
+        <label class="field-label">Gender</label>
+        <select class="field-input">
+          <option value="" disabled selected>Select gender</option>
+          <option>Female</option><option>Male</option>
+          <option>Non-binary</option><option>Prefer not to say</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Date of Birth</label>
+        <input class="field-input" type="date" />
+        <span class="field-helper">Used to verify your age.</span>
+      </div>
+      <div class="field">
+        <label class="field-label">Contact Number</label>
+        <div class="phone-stack">
+          <div class="ext">
+            <select class="field-input" style="padding-right:28px;font-size:14px;">
+              <option>+65</option><option>+1</option><option>+44</option><option>+61</option>
+            </select>
+          </div>
+          <div class="num">
+            <input class="field-input" type="tel" placeholder="9123 4567" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:24px"></div>
+    <button class="btn-primary" id="signup-submit" type="button">Create account</button>
+    <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--neutral-600)">
+      Already have an account? <a href="#" id="signup-to-login" style="color:var(--primary-500);font-weight:500;">Sign in</a>
+    </p>
+  </div>
+  <div class="spec-sidebar">
+    <div class="spec-section">
+      <div class="spec-title">Input Field — Component Spec</div>
+      <div class="spec-row"><span class="spec-key">Label font</span><span class="spec-val">HN 12px / 500</span></div>
+      <div class="spec-row"><span class="spec-key">Label color</span><span class="spec-val">neutral/700</span></div>
+      <div class="spec-row"><span class="spec-key">Label → Field gap</span><span class="spec-val">space/1 · 4px</span></div>
+      <div class="spec-row"><span class="spec-key">Field padding V</span><span class="spec-val">10px</span></div>
+      <div class="spec-row"><span class="spec-key">Field padding H</span><span class="spec-val">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="spec-key">Border resting</span><span class="spec-val">1px neutral/200</span></div>
+      <div class="spec-row"><span class="spec-key">Border focus</span><span class="spec-val">1.5px primary/500</span></div>
+      <div class="spec-row"><span class="spec-key">Border error</span><span class="spec-val">1.5px error/fg</span></div>
+      <div class="spec-row"><span class="spec-key">Radius</span><span class="spec-val">radius/md · 8px</span></div>
+      <div class="spec-row"><span class="spec-key">Placeholder</span><span class="spec-val">neutral/400</span></div>
+      <div class="spec-row"><span class="spec-key">Entered text</span><span class="spec-val">neutral/900</span></div>
+      <div class="spec-row"><span class="spec-key">Helper gap</span><span class="spec-val">space/1 · 4px</span></div>
+      <div class="spec-row"><span class="spec-key">Figma Auto Layout</span><span class="spec-val">Vertical · Hug</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-title">Dropdown — Gender</div>
+      <div class="spec-row"><span class="spec-key">Extends</span><span class="spec-val">Text Input</span></div>
+      <div class="spec-row"><span class="spec-key">Padding L</span><span class="spec-val">16px</span></div>
+      <div class="spec-row"><span class="spec-key">Padding R</span><span class="spec-val">36px (chevron)</span></div>
+      <div class="spec-row"><span class="spec-key">Chevron inset</span><span class="spec-val">12px from right</span></div>
+      <div class="spec-row"><span class="spec-key">Chevron color</span><span class="spec-val">neutral/400</span></div>
+      <div class="spec-row"><span class="spec-key">Figma width</span><span class="spec-val">Fill container</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-title">Date Selector — DOB</div>
+      <div class="spec-row"><span class="spec-key">Extends</span><span class="spec-val">Text Input</span></div>
+      <div class="spec-row"><span class="spec-key">Padding V/H</span><span class="spec-val">10px / 16px</span></div>
+      <div class="spec-row"><span class="spec-key">Figma width</span><span class="spec-val">Fill container</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-title">Phone H-Stack</div>
+      <div class="spec-row"><span class="spec-key">Direction</span><span class="spec-val">Horizontal</span></div>
+      <div class="spec-row"><span class="spec-key">Gap</span><span class="spec-val">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="spec-key">Ext width</span><span class="spec-val">Fixed · 96px</span></div>
+      <div class="spec-row"><span class="spec-key">Number width</span><span class="spec-val">Fill container</span></div>
+      <div class="spec-row"><span class="spec-key">Alignment</span><span class="spec-val">Top</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-title">Sign-up — Vertical Gaps</div>
+      <div class="spec-row"><span class="spec-key">Heading → Sub</span><span class="spec-val">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="spec-key">Sub → First field</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Field → Field</span><span class="spec-val">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="spec-key">Divider (group sep.)</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Last field → Button</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Button → Footer</span><span class="spec-val">space/4 · 16px</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="login">
+  <div class="card">
+    <div class="card-label">Auth · Login</div>
+    <h2 class="screen-heading">Welcome back</h2>
+    <p class="screen-sub">Sign in to continue to your account.</p>
+    <div class="form-group">
+      <div class="field">
+        <label class="field-label">Email</label>
+        <input class="field-input" type="email" placeholder="jane@example.com" />
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" placeholder="Enter your password" />
+      </div>
+      <div class="link-row"><a href="#" id="login-to-reset">Forgot password?</a></div>
+    </div>
+    <div style="height:24px"></div>
+    <button class="btn-primary" id="login-submit" type="button">Sign in</button>
+    <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--neutral-600)">
+      No account yet? <a href="#" id="login-to-signup" style="color:var(--primary-500);font-weight:500;">Create one</a>
+    </p>
+  </div>
+  <div class="spec-sidebar">
+    <div class="spec-section">
+      <div class="spec-title">Login — Vertical Gaps</div>
+      <div class="spec-row"><span class="spec-key">Heading → Sub</span><span class="spec-val">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="spec-key">Sub → Email</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Email → Password</span><span class="spec-val">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="spec-key">Password → Forgot link</span><span class="spec-val">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="spec-key">Forgot link → Button</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Button → Footer</span><span class="spec-val">space/4 · 16px</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESET PASSWORD -->
+<div class="screen" id="reset">
+  <div class="card">
+    <div class="card-label">Auth · Reset Password</div>
+    <h2 class="screen-heading">Forgot your password?</h2>
+    <p class="screen-sub">Enter your email and we'll send a magic link to reset it.</p>
+    <div class="form-group">
+      <div class="field">
+        <label class="field-label">Email</label>
+        <input class="field-input" type="email" placeholder="jane@example.com" />
+        <span class="field-helper">We'll send a one-time link to this address.</span>
+      </div>
+    </div>
+    <div style="height:24px"></div>
+    <div class="action-stack">
+      <button class="btn-primary" id="reset-send-link" type="button">Send magic link</button>
+      <button class="btn-ghost" id="reset-back-login" type="button">Back to sign in</button>
+    </div>
+  </div>
+  <div class="spec-sidebar">
+    <div class="spec-section">
+      <div class="spec-title">Reset Password — Vertical Gaps</div>
+      <div class="spec-row"><span class="spec-key">Heading → Sub</span><span class="spec-val">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="spec-key">Sub → Email field</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Email → Buttons</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Primary → Ghost btn</span><span class="spec-val">space/3 · 12px</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-title">Ghost Button</div>
+      <div class="spec-row"><span class="spec-key">Background</span><span class="spec-val">transparent</span></div>
+      <div class="spec-row"><span class="spec-key">Border</span><span class="spec-val">1.5px neutral/200</span></div>
+      <div class="spec-row"><span class="spec-key">Label color</span><span class="spec-val">primary/500</span></div>
+      <div class="spec-row"><span class="spec-key">Hover border</span><span class="spec-val">primary/500</span></div>
+      <div class="spec-row"><span class="spec-key">Hover bg</span><span class="spec-val">primary/50</span></div>
+      <div class="spec-row"><span class="spec-key">Padding</span><span class="spec-val">12px × 24px</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECK EMAIL -->
+<div class="screen" id="success">
+  <div class="card">
+    <div class="card-label">Auth · Check Email</div>
+    <div class="success-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3D7A34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+        <polyline points="22,6 12,13 2,6"/>
+      </svg>
+    </div>
+    <h2 class="screen-heading">Check your email</h2>
+    <p class="screen-sub">We sent a magic link to <strong style="color:var(--neutral-900)" id="success-email">jane@example.com</strong>. It expires in 15 minutes.</p>
+    <div style="background:var(--success-bg);border-radius:8px;padding:12px 16px;margin-bottom:24px;">
+      <p style="font-size:13px;color:var(--success-fg);font-weight:500;">&#10003; Magic link sent successfully</p>
+      <p style="font-size:12px;color:var(--success-fg);margin-top:4px;opacity:0.8;">Check your spam folder if you don't see it.</p>
+    </div>
+    <div class="action-stack">
+      <button class="btn-ghost" id="success-resend" type="button">Resend magic link</button>
+      <button class="btn-ghost" id="success-back-login" type="button" style="color:var(--neutral-600);border-color:var(--neutral-100);">Back to sign in</button>
+    </div>
+  </div>
+  <div class="spec-sidebar">
+    <div class="spec-section">
+      <div class="spec-title">Check Email — Vertical Gaps</div>
+      <div class="spec-row"><span class="spec-key">Icon size</span><span class="spec-val">56×56 · circle</span></div>
+      <div class="spec-row"><span class="spec-key">Icon → Heading</span><span class="spec-val">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="spec-key">Heading → Sub</span><span class="spec-val">space/2 · 8px</span></div>
+      <div class="spec-row"><span class="spec-key">Sub → Banner</span><span class="spec-val">space/4 · 16px</span></div>
+      <div class="spec-row"><span class="spec-key">Banner → Buttons</span><span class="spec-val">space/6 · 24px</span></div>
+      <div class="spec-row"><span class="spec-key">Button → Button</span><span class="spec-val">space/3 · 12px</span></div>
+    </div>
+    <div class="spec-section">
+      <div class="spec-title">Success Banner</div>
+      <div class="spec-row"><span class="spec-key">Background</span><span class="spec-val">success/bg</span></div>
+      <div class="spec-row"><span class="spec-key">Text color</span><span class="spec-val">success/fg</span></div>
+      <div class="spec-row"><span class="spec-key">Padding</span><span class="spec-val">12px × 16px</span></div>
+      <div class="spec-row"><span class="spec-key">Radius</span><span class="spec-val">radius/md · 8px</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+
+  const targetScreen = document.getElementById(name);
+  const targetTab = document.querySelector('.tab[data-screen="' + name + '"]');
+  if (targetScreen) targetScreen.classList.add('active');
+  if (targetTab) targetTab.classList.add('active');
+}
+
+function navigateTo(name, updateHash = true) {
+  showScreen(name);
+  if (updateHash) {
+    window.location.hash = name;
+  }
+}
+
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    navigateTo(tab.dataset.screen);
+  });
+});
+
+document.getElementById('signup-to-login').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigateTo('login');
+});
+
+document.getElementById('signup-submit').addEventListener('click', () => {
+  navigateTo('login');
+});
+
+document.getElementById('login-to-signup').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigateTo('signup');
+});
+
+document.getElementById('login-to-reset').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigateTo('reset');
+});
+
+document.getElementById('login-submit').addEventListener('click', () => {
+  navigateTo('success');
+});
+
+document.getElementById('reset-back-login').addEventListener('click', () => {
+  navigateTo('login');
+});
+
+document.getElementById('reset-send-link').addEventListener('click', () => {
+  const resetEmailInput = document.querySelector('#reset input[type="email"]');
+  const email = resetEmailInput && resetEmailInput.value.trim() ? resetEmailInput.value.trim() : 'jane@example.com';
+  document.getElementById('success-email').textContent = email;
+  navigateTo('success');
+});
+
+document.getElementById('success-resend').addEventListener('click', () => {
+  const bannerTitle = document.querySelector('#success .success-icon').parentElement.querySelector('div[style*="background:var(--success-bg)"] p');
+  if (bannerTitle) {
+    bannerTitle.textContent = '✓ Magic link resent';
+  }
+});
+
+document.getElementById('success-back-login').addEventListener('click', () => {
+  navigateTo('login');
+});
+
+window.addEventListener('hashchange', () => {
+  const route = window.location.hash.replace('#', '');
+  const validRoutes = ['signup', 'login', 'reset', 'success'];
+  showScreen(validRoutes.includes(route) ? route : 'signup');
+});
+
+const initialRoute = window.location.hash.replace('#', '');
+const validRoutes = ['signup', 'login', 'reset', 'success'];
+showScreen(validRoutes.includes(initialRoute) ? initialRoute : 'signup');
+</script>
+</body>
+</html>

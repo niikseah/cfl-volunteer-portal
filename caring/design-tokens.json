@@ -1,0 +1,173 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/v1/schemas/design.tokens.schema.json",
+  "$description": "Caring For Life portal — derived from portal.html :root. Intuitive paths; use $extensions.cfl.cssVariable to map to existing CSS custom properties.",
+  "color": {
+    "brand": {
+      "olive": {
+        "50": {
+          "$type": "color",
+          "$value": "#edf2e4",
+          "$extensions": { "cfl": { "cssVariable": "--p50", "note": "Primary tint — surfaces, highlights" } }
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#d8e5c4",
+          "$extensions": { "cfl": { "cssVariable": "--p100" } }
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#c9d8a6",
+          "$extensions": { "cfl": { "cssVariable": "--p200" } }
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#697f3e",
+          "$extensions": { "cfl": { "cssVariable": "--p500", "note": "Brand / interactive default" } }
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#4e6029",
+          "$extensions": { "cfl": { "cssVariable": "--p700", "note": "Hover, emphasis" } }
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#2e3a17",
+          "$extensions": { "cfl": { "cssVariable": "--p900", "note": "Strong contrast on light" } }
+        }
+      }
+    },
+    "neutral": {
+      "900": { "$type": "color", "$value": "#1a1a17", "$extensions": { "cfl": { "cssVariable": "--n900", "note": "Primary text" } } },
+      "800": { "$type": "color", "$value": "#2e2e2b", "$extensions": { "cfl": { "cssVariable": "--n800" } } },
+      "700": { "$type": "color", "$value": "#44443f", "$extensions": { "cfl": { "cssVariable": "--n700" } } },
+      "600": { "$type": "color", "$value": "#5c5c56", "$extensions": { "cfl": { "cssVariable": "--n600" } } },
+      "500": { "$type": "color", "$value": "#75756f", "$extensions": { "cfl": { "cssVariable": "--n500" } } },
+      "400": { "$type": "color", "$value": "#909089", "$extensions": { "cfl": { "cssVariable": "--n400" } } },
+      "300": { "$type": "color", "$value": "#ababaa", "$extensions": { "cfl": { "cssVariable": "--n300" } } },
+      "200": { "$type": "color", "$value": "#c6c6c4", "$extensions": { "cfl": { "cssVariable": "--n200" } } },
+      "100": { "$type": "color", "$value": "#e0e0de", "$extensions": { "cfl": { "cssVariable": "--n100", "note": "Borders, dividers" } } },
+      "50": { "$type": "color", "$value": "#f5f5f4", "$extensions": { "cfl": { "cssVariable": "--n50", "note": "Subtle fills" } } },
+      "white": { "$type": "color", "$value": "#ffffff", "$extensions": { "cfl": { "cssVariable": "--white" } } }
+    },
+    "semantic": {
+      "success": {
+        "foreground": { "$type": "color", "$value": "#3d7a34", "$extensions": { "cfl": { "cssVariable": "--ok-fg" } } },
+        "background": { "$type": "color", "$value": "#ebf5ea", "$extensions": { "cfl": { "cssVariable": "--ok-bg" } } }
+      },
+      "warning": {
+        "foreground": { "$type": "color", "$value": "#92400e", "$extensions": { "cfl": { "cssVariable": "--warn-fg" } } },
+        "background": { "$type": "color", "$value": "#fef3c7", "$extensions": { "cfl": { "cssVariable": "--warn-bg" } } }
+      },
+      "error": {
+        "foreground": { "$type": "color", "$value": "#be3830", "$extensions": { "cfl": { "cssVariable": "--err-fg" } } },
+        "background": { "$type": "color", "$value": "#fdecea", "$extensions": { "cfl": { "cssVariable": "--err-bg" } } }
+      },
+      "info": {
+        "foreground": { "$type": "color", "$value": "#1e40af", "$extensions": { "cfl": { "cssVariable": "--info-fg" } } },
+        "background": { "$type": "color", "$value": "#dbeafe", "$extensions": { "cfl": { "cssVariable": "--info-bg" } } }
+      }
+    },
+    "surface": {
+      "page": { "$type": "color", "$value": "#ecede8", "$extensions": { "cfl": { "cssVariable": "--bg", "note": "App canvas behind cards" } } },
+      "raised": { "$type": "color", "$value": "#ffffff", "$extensions": { "cfl": { "cssVariable": "--surface", "note": "Cards, panels, modals" } } },
+      "border": { "$type": "color", "$value": "#e0e0de", "$extensions": { "cfl": { "cssVariable": "--border" } } }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "DM Sans, Helvetica Neue, Helvetica, sans-serif",
+        "$extensions": { "cfl": { "cssVariable": "--sans", "note": "UI body — load from Google Fonts" } }
+      },
+      "serif": {
+        "$type": "fontFamily",
+        "$value": "EB Garamond, Georgia, serif",
+        "$extensions": { "cfl": { "cssVariable": "--serif", "note": "Headings, display" } }
+      }
+    }
+  },
+  "dimension": {
+    "layout": {
+      "sidebarWidth": { "$type": "dimension", "$value": "228px", "$extensions": { "cfl": { "cssVariable": "--sidebar-w" } } },
+      "sidebarCollapsedWidth": { "$type": "dimension", "$value": "60px", "$extensions": { "cfl": { "cssVariable": "--sidebar-collapsed" } } },
+      "topbarHeight": { "$type": "dimension", "$value": "56px", "$extensions": { "cfl": { "cssVariable": "--topbar-h" } } }
+    },
+    "radius": {
+      "small": { "$type": "dimension", "$value": "4px", "$extensions": { "cfl": { "cssVariable": "--r-sm" } } },
+      "medium": { "$type": "dimension", "$value": "8px", "$extensions": { "cfl": { "cssVariable": "--r-md" } } },
+      "large": { "$type": "dimension", "$value": "12px", "$extensions": { "cfl": { "cssVariable": "--r-lg" } } },
+      "xlarge": { "$type": "dimension", "$value": "16px", "$extensions": { "cfl": { "cssVariable": "--r-xl" } } },
+      "pill": { "$type": "dimension", "$value": "9999px", "$extensions": { "cfl": { "cssVariable": "--r-full", "note": "Pills, avatars" } } }
+    }
+  },
+  "shadow": {
+    "soft": {
+      "$type": "string",
+      "$value": "0 1px 2px rgba(26, 26, 23, 0.05)",
+      "$extensions": { "cfl": { "cssVariable": "--shadow-sm", "note": "Cards, subtle lift" } }
+    },
+    "medium": {
+      "$type": "string",
+      "$value": "0 1px 4px rgba(26, 26, 23, 0.06), 0 4px 12px rgba(26, 26, 23, 0.04)",
+      "$extensions": { "cfl": { "cssVariable": "--shadow-md" } }
+    },
+    "strong": {
+      "$type": "string",
+      "$value": "0 4px 12px rgba(26, 26, 23, 0.1), 0 8px 24px rgba(26, 26, 23, 0.06)",
+      "$extensions": { "cfl": { "cssVariable": "--shadow-lg", "note": "Modals, popovers" } }
+    }
+  },
+  "meta": {
+    "source": "portal.html :root",
+    "cssVariablePrefix": "--",
+    "importMap": {
+      "--p50": "color.brand.olive.50",
+      "--p100": "color.brand.olive.100",
+      "--p200": "color.brand.olive.200",
+      "--p500": "color.brand.olive.500",
+      "--p700": "color.brand.olive.700",
+      "--p900": "color.brand.olive.900",
+      "--n900": "color.neutral.900",
+      "--n800": "color.neutral.800",
+      "--n700": "color.neutral.700",
+      "--n600": "color.neutral.600",
+      "--n500": "color.neutral.500",
+      "--n400": "color.neutral.400",
+      "--n300": "color.neutral.300",
+      "--n200": "color.neutral.200",
+      "--n100": "color.neutral.100",
+      "--n50": "color.neutral.50",
+      "--white": "color.neutral.white",
+      "--ok-fg": "color.semantic.success.foreground",
+      "--ok-bg": "color.semantic.success.background",
+      "--warn-fg": "color.semantic.warning.foreground",
+      "--warn-bg": "color.semantic.warning.background",
+      "--err-fg": "color.semantic.error.foreground",
+      "--err-bg": "color.semantic.error.background",
+      "--info-fg": "color.semantic.info.foreground",
+      "--info-bg": "color.semantic.info.background",
+      "--bg": "color.surface.page",
+      "--surface": "color.surface.raised",
+      "--border": "color.surface.border",
+      "--sans": "font.family.sans",
+      "--serif": "font.family.serif",
+      "--sidebar-w": "dimension.layout.sidebarWidth",
+      "--sidebar-collapsed": "dimension.layout.sidebarCollapsedWidth",
+      "--topbar-h": "dimension.layout.topbarHeight",
+      "--r-sm": "dimension.radius.small",
+      "--r-md": "dimension.radius.medium",
+      "--r-lg": "dimension.radius.large",
+      "--r-xl": "dimension.radius.xlarge",
+      "--r-full": "dimension.radius.pill",
+      "--shadow-sm": "shadow.soft",
+      "--shadow-md": "shadow.medium",
+      "--shadow-lg": "shadow.strong"
+    },
+    "pathExamples": {
+      "color.brand.olive.500": "Brand green — matches --p500",
+      "color.surface.page": "App background — matches --bg",
+      "dimension.layout.sidebarWidth": "Expanded nav width"
+    }
+  }
+}
